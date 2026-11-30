@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body { background: #f5f7fa; color: #0e1b33; }
+body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; font-size: 1.0625rem; }
+
+@layer base {
+  /* Keyboard users always see where they are. */
+  :focus-visible { outline: 3px solid #1d57c4; outline-offset: 2px; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  /* A tick box inside a label makes the whole label the target. */
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 48px; cursor: pointer; }
+  summary { min-height: 44px; align-content: center; cursor: pointer; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-white shadow-card; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-brand-ring disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-ghost { @apply btn border border-edge bg-white text-ink hover:bg-paper; }
+  .btn-soft { @apply btn bg-brand-soft text-brand-dark hover:bg-[#dbe7fb]; }
+  .btn-danger { @apply btn bg-bad text-white hover:bg-[#86150d]; }
+  .btn-quiet-danger { @apply btn border border-edge bg-white text-bad hover:bg-bad-soft; }
+  .btn-sm { @apply min-h-[44px] px-3; }
+  .btn-lg { @apply min-h-[56px] rounded-xl text-base; }
+  .chip { @apply inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-edge bg-white px-4 text-base font-medium text-ink hover:border-brand hover:bg-brand-soft focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50; }
+  .label { @apply text-xs font-semibold uppercase tracking-wide text-ink-mute; }
+  .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .input { @apply block min-h-[48px] w-full rounded-lg border border-edge bg-white px-3 py-2 text-base text-ink placeholder:text-[#6b7690] focus:border-brand focus:ring-4 focus:ring-brand-ring aria-[invalid=true]:border-bad; }
+  .hint { @apply mt-1 text-sm text-ink-mute; }
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .link { @apply inline-flex min-h-[44px] items-center gap-1 font-semibold text-brand underline underline-offset-4 hover:text-brand-dark; }
+}
+
+/* Listening bars */
+@keyframes bv-bar { 0%,100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+.bv-bars span { display:inline-block; width:4px; height:18px; margin:0 2px; border-radius:2px; background:currentColor; transform-origin:center; animation: bv-bar 1s ease-in-out infinite; }
+.bv-bars span:nth-child(2) { animation-delay:.15s } .bv-bars span:nth-child(3) { animation-delay:.3s }
+.bv-bars span:nth-child(4) { animation-delay:.45s } .bv-bars span:nth-child(5) { animation-delay:.6s }
+.bv-bars.idle span { animation-duration: 2.2s; opacity:.6 }
+
+@keyframes bv-ring { 0% { transform: scale(1); opacity:.45 } 100% { transform: scale(1.6); opacity:0 } }
+.bv-ring::before { content:""; position:absolute; inset:0; border-radius:9999px; background: currentColor; animation: bv-ring 1.4s ease-out infinite; }
+
+@keyframes bv-in { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }
+.bv-in { animation: bv-in .22s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bv-bars span, .bv-ring::before, .bv-in { animation: none !important; }
+}
+
+/* Printing shows only the QR poster. */
+.print-poster { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff; }
+  body > *:not(.print-poster) { display: none !important; }
+  body > .print-poster { display: block !important; }
+}

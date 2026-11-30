@@ -1,0 +1,25 @@
+services:
+  branchvoice:
+    build: .
+    image: branchvoice:latest
+    container_name: branchvoice
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Nothing here is needed to start: no .env file and no secrets.
+      # Inside Docker the server cannot discover your network address, so set
+      # PUBLIC_BASE_URL (e.g. http://192.168.1.10:3000) for QR codes phones can open.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      UPLOAD_QUOTA_MB: ${UPLOAD_QUOTA_MB:-60}
+    volumes:
+      - branchvoice-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  branchvoice-data:

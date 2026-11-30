@@ -1,0 +1,19 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+# Saved scanners, owner emails and uploaded files
+/data
+# Copies made with the backup command in docs/DEPLOYMENT.md
+/backup-*/
+
+# Local tools and secrets
+.env.*
+!.env.example
+*.log
+*.pem
+.DS_Store
+Thumbs.db

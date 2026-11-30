@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BranchVoice — Pitch deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, "Nirmala UI", sans-serif; color: #0e1b33; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { width: 1280px; height: 720px; padding: 56px 72px 60px; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  section::after { content: "BranchVoice  ·  " attr(data-n) " / 12"; position: absolute; right: 72px; bottom: 22px; font-size: 13px; color: #6b7690; }
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #1d57c4; }
+  h2 { font-size: 38px; line-height: 1.18; margin: 8px 0 28px; max-width: 1040px; letter-spacing: -.01em; }
+  p, li { font-size: 19px; line-height: 1.5; color: #2f3b55; }
+  ul { list-style: none; }
+  ul li { position: relative; padding-left: 22px; margin-bottom: 10px; }
+  ul li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; border-radius: 2px; background: #1d57c4; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid #dde3ee; border-radius: 14px; padding: 20px 22px; background: #f8fafc; }
+  .card h3 { font-size: 20px; margin-bottom: 8px; }
+  .card p, .card li { font-size: 16.5px; }
+  .big { font-size: 44px; font-weight: 700; color: #153f91; line-height: 1.1; margin-bottom: 8px; }
+  .src { position: absolute; left: 72px; bottom: 20px; max-width: 920px; font-size: 12px; line-height: 1.45; color: #6b7690; }
+  .src a { color: #6b7690; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid #dde3ee; font-size: 16.5px; line-height: 1.4; color: #2f3b55; }
+  th { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #4d5972; background: #f5f7fa; }
+  td:first-child { font-weight: 700; color: #0e1b33; }
+  .title { background: #0e1b33; color: #fff; padding: 96px; }
+  .title::after { color: #93a3c4; }
+  .title h1 { font-size: 84px; letter-spacing: -.02em; margin: 18px 0 14px; }
+  .title p { color: #d3ddf2; font-size: 26px; max-width: 800px; }
+  .title .kicker { color: #a9c4f2; font-size: 17px; max-width: none; }
+  .pill { display: inline-block; border: 1px solid #3a4d77; border-radius: 99px; padding: 8px 18px; margin: 44px 10px 0 0; font-size: 18px; color: #dbe4f5; }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .phones figure img { width: 100%; height: 440px; object-fit: cover; object-position: top; border: 1px solid #cfd7e6; border-radius: 18px; display: block; }
+  .phones figcaption { font-size: 16px; font-weight: 700; margin-top: 10px; }
+  .flow { display: flex; gap: 10px; align-items: stretch; }
+  .flow div { flex: 1; border-radius: 12px; background: #ebf1fc; padding: 16px; }
+  .flow b { display: block; font-size: 14px; color: #1d57c4; margin-bottom: 4px; }
+  .flow span { font-size: 16.5px; line-height: 1.4; }
+  .note { margin-top: 22px; border-left: 4px solid #1d57c4; padding: 4px 0 4px 16px; }
+</style>
+</head>
+<body>
+
+<section class="title" data-n="1">
+  <p class="kicker">Scaler × Wispr Flow · Build for Bharat · Round 2</p>
+  <h1>BranchVoice</h1>
+  <p>Scan a QR code at the bank branch, then speak. Find out what to bring, how to fill the form and which counter to go to.</p>
+  <span class="pill">English · తెలుగు · हिन्दी</span><span class="pill">No app to install</span><span class="pill">Working prototype</span>
+</section>
+
+<section data-n="2">
+  <p class="kicker">Problem</p>
+  <h2>A simple branch visit can need help from three different people</h2>
+  <div class="grid g3">
+    <div class="card"><h3>“Which counter?”</h3><p>Signs are small, counters differ between branches, and the enquiry desk has a queue. A wrong queue costs the visitor time.</p></div>
+    <div class="card"><h3>“What do I bring?”</h3><p>Visitors often learn about a missing document only at the counter, and have to come back.</p></div>
+    <div class="card"><h3>“How do I fill this?”</h3><p>Forms are dense and written for confident readers. Many people ask staff or a stranger to fill them, sharing personal details.</p></div>
+  </div>
+  <div class="note"><p><b>The barriers:</b> written instructions, unfamiliar language, small print, unfamiliarity with the branch, and dependence on busy staff.</p></div>
+  <p class="src">These are the problems the product is designed around. They are assumptions to be measured in the pilot, not survey results.</p>
+</section>
+
+<section data-n="3">
+  <p class="kicker">Solution</p>
+  <h2>A voice guide that knows this branch, opened by this branch’s QR code</h2>
+  <div class="flow">
+    <div><b>1 · Branch sets up</b><span>Services, forms, documents, instructions and a photo of each counter.</span></div>
+    <div><b>2 · Checked and published</b><span>Publishing stays off until every service has its details and a counter.</span></div>
+    <div><b>3 · Visitor scans</b><span>The code opens that branch only, in the phone browser.</span></div>
+    <div><b>4 · Visitor speaks</b><span>Answers are spoken and shown, with typing and buttons at every step.</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><h3>Grounded, not guessing</h3><p>The built-in assistant answers only from the branch’s configuration. If something is missing, it says so and sends the visitor to staff.</p></div>
+    <div class="card"><h3>Private by default</h3><p>OTPs, PINs, passwords and long account-like numbers in common formats are masked before they are stored or sent to AI.</p></div>
+  </div>
+</section>
+
+<section data-n="4">
+  <p class="kicker">Who it is for</p>
+  <h2>Visitors who need confidence, and branches that answer the same questions all day</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Elderly customers</h3><p>Large controls, spoken answers, “repeat” and “simpler”, one step at a time.</p></div>
+    <div class="card"><h3>First-time visitors</h3><p>Know the documents, the form and the counter before queuing.</p></div>
+    <div class="card"><h3>Literacy or language barriers</h3><p>Speak and listen in Telugu, Hindi or English, including mixed speech.</p></div>
+    <div class="card"><h3>Branch staff</h3><p>Fewer repeated directions. They keep control of what visitors are told.</p></div>
+  </div>
+  <div class="note"><p><b>Buyer and operator:</b> the branch manager or the bank’s branch-operations team. Voice does not remove every barrier: hearing, vision, speech and smartphone access still matter, so staff help is always one tap away.</p></div>
+</section>
+
+<section data-n="5">
+  <p class="kicker">Product demonstration · real screens from the prototype (fictional sample bank)</p>
+  <h2 style="margin-bottom:20px">“I want to open a savings account”</h2>
+  <div class="phones">
+    <figure><img src="img/1-language.png" alt="Language choice"><figcaption>1 · Choose a language</figcaption></figure>
+    <figure><img src="img/2-documents.png" alt="Document checklist"><figcaption>2 · Documents to bring</figcaption></figure>
+    <figure><img src="img/3-form.png" alt="Filled sample form"><figcaption>3 · Blank and filled form</figcaption></figure>
+    <figure><img src="img/4-counter.png" alt="Counter picture and directions"><figcaption>4 · Go to Counter 3</figcaption></figure>
+  </div>
+</section>
+
+<section data-n="6">
+  <p class="kicker">Opportunity</p>
+  <h2>Branches are still a large, everyday channel</h2>
+  <div class="grid g4">
+    <div class="card"><div class="big">1.64 lakh</div><p>domestic branches of scheduled commercial banks, end-March 2025 [1]</p></div>
+    <div class="card"><div class="big">59 crore</div><p>Jan Dhan accounts, 19 August 2026 [2]</p></div>
+    <div class="card"><div class="big">80.9%</div><p>literacy among people aged 7+, 2023-24: about 1 in 5 are not literate [3]</p></div>
+    <div class="card"><div class="big">14.9 crore</div><p>people aged 60 or older, July 2022 [4]</p></div>
+  </div>
+  <div class="note"><p><b>Transparent assumption, not a forecast:</b> if 0.1% of those branches (about 164) used BranchVoice with 30 visitor sessions a day over 25 working days, that would be about 1.2 lakh guided sessions a month. None of these numbers describes current users: there are none yet.</p></div>
+  <p class="src">[1] RBI, Trend and Progress of Banking in India, as reported by <a href="https://www.business-standard.com/finance/news/tier-1-drives-new-bank-branches-in-fy25-atms-decline-125122901071_1.html">Business Standard</a> (excludes regional rural and cooperative banks). [2] PIB figures as reported by <a href="https://www.outlookmoney.com/banking/pm-jan-dhan-yojana-completes-12-years-5909-crore-accounts-3292-crore-female-beneficiaries">Outlook Money</a>. [3] Periodic Labour Force Survey 2023-24, as reported by <a href="https://www.millenniumpost.in/big-stories/literacy-rate-up-from-74-to-809-in-13-years-626544">Millennium Post</a>. [4] UNFPA, <a href="https://india.unfpa.org/sites/default/files/pub-pdf/iar_2023_rgb_web.pdf">India Ageing Report 2023</a>.</p>
+</section>
+
+<section data-n="7">
+  <p class="kicker">Alternatives and difference</p>
+  <h2>Each existing option helps; none is set up around this branch’s counters and forms by default</h2>
+  <table>
+    <tr><th>Option today</th><th>Good at</th><th>Gap BranchVoice targets</th></tr>
+    <tr><td>Enquiry desk / staff</td><td>Judgement, exceptions, trust</td><td>Queues; the same questions repeated. BranchVoice supports staff and does not replace them.</td></tr>
+    <tr><td>Posters and signboards</td><td>Cheap, always visible</td><td>Need reading; hard to keep current; no questions.</td></tr>
+    <tr><td>Bank apps, websites, phone lines</td><td>Account services and general information</td><td>Usually bank-wide rather than about the room the visitor is standing in.</td></tr>
+    <tr><td>Token / queue kiosks</td><td>Managing queues</td><td>Focus on turn order, not documents or form filling.</td></tr>
+    <tr><td>General AI assistants</td><td>Open questions in many languages</td><td>Do not know a branch’s counters unless told, and can state things that are wrong.</td></tr>
+  </table>
+  <p class="src">A qualitative comparison from general knowledge, not a market study. Other products may offer similar features; we do not claim to be unique.</p>
+</section>
+
+<section data-n="8">
+  <p class="kicker">Dependencies</p>
+  <h2>What the product relies on, and what still works without it</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>If it is missing or fails</th></tr>
+    <tr><td>Browser speech recognition</td><td>Voice input (Chrome, Edge, Safari). The browser vendor may process audio on its servers.</td><td>The app says why; typing and large buttons do everything.</td></tr>
+    <tr><td>Device text-to-speech voices</td><td>Spoken answers</td><td>Text is shown, with a notice when a Telugu or Hindi voice is absent.</td></tr>
+    <tr><td>AI model (optional, OpenAI)</td><td>Free-form questions only</td><td>Off by default. On error, the rule-based assistant continues.</td></tr>
+    <tr><td>HTTPS hosting with a persistent disk</td><td>Serving the assistant and storing configuration</td><td>Required. Phones block the microphone without HTTPS.</td></tr>
+    <tr><td>Email provider (optional, Resend)</td><td>Verified owner sign-in and recovery</td><td>Email sign-in is disabled; private demo workspaces still work.</td></tr>
+    <tr><td>Branch-supplied data</td><td>Everything visitors are told</td><td>Missing items block publishing; stale items are the main operational risk.</td></tr>
+  </table>
+</section>
+
+<section data-n="9">
+  <p class="kicker">Cost and provider failure</p>
+  <h2>The core journey needs no paid API</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Running now</h3><ul><li>One Node.js server or container</li><li>File storage on a persistent disk</li><li>No API key to start</li><li>No per-question fee in built-in mode</li></ul></div>
+    <div class="card"><h3>Costs that grow</h3><ul><li>Hosting, domain and backups</li><li>Email sign-in volume</li><li>AI, if enabled: questions × tokens × provider price</li><li>Staff time to keep content correct</li></ul></div>
+    <div class="card"><h3>Failure plan</h3><ul><li>AI down: automatic built-in answers</li><li>AI spend: per-visitor, per-address and daily server limits</li><li>Another AI provider: one server file to adapt</li><li>Speech down: type or tap</li></ul></div>
+  </div>
+  <div class="note"><p><b>Before scaling:</b> move storage and rate limits to a managed database and shared store, and review speech and AI providers for the bank’s data rules.</p></div>
+</section>
+
+<section data-n="10">
+  <p class="kicker">Pilot and launch plan</p>
+  <h2>Start with one willing branch for four weeks</h2>
+  <div class="flow">
+    <div><b>Week 0 · Permission</b><span>Manager’s approval, data and privacy review, agreed content owner.</span></div>
+    <div><b>Week 1 · Set up and baseline</b><span>Enter 3–5 frequent services; count enquiry-desk questions before launch.</span></div>
+    <div><b>Weeks 2–3 · Run</b><span>Telugu, Hindi and English posters at the entrance and enquiry desk; staff show first-time users.</span></div>
+    <div><b>Week 4 · Decide</b><span>Review measures and corrections; continue, change or stop.</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card"><h3>Reaching users</h3><ul><li>Poster where the question arises: entrance and waiting area</li><li>Staff and volunteers demonstrate once</li><li>Next: cooperative and regional rural banks in the same district</li></ul></div>
+    <div class="card"><h3>Needed before real visitors</h3><ul><li>HTTPS deployment and verified email sign-in</li><li>Native-speaker review of Telugu and Hindi</li><li>Testing on the phones and noise of a real branch</li></ul></div>
+  </div>
+</section>
+
+<section data-n="11">
+  <p class="kicker">Impact</p>
+  <h2>Proposed pilot targets — to be measured, not yet achieved</h2>
+  <table>
+    <tr><th>Measure</th><th>Proposed target</th><th>How measured</th></tr>
+    <tr><td>Journey completion</td><td>70% of started sessions reach the counter step</td><td>Staff observation of a sample; analytics only with consent (not built yet)</td></tr>
+    <tr><td>Understanding</td><td>8 of 10 surveyed visitors can say what to bring and where to go</td><td>Short exit questions</td></tr>
+    <tr><td>Staff load</td><td>25% fewer “where / what” questions at the enquiry desk</td><td>Tally against the week-1 baseline</td></tr>
+    <tr><td>Correctness</td><td>Zero known wrong directions or documents left uncorrected for a day</td><td>Staff correction log</td></tr>
+    <tr><td>Language access</td><td>Telugu and Hindi voice usable on most tested phones</td><td>Device test sheet</td></tr>
+  </table>
+</section>
+
+<section data-n="12">
+  <p class="kicker">Risks and mitigation</p>
+  <h2>Wrong guidance is the risk that matters most</h2>
+  <table>
+    <tr><th>Risk</th><th>In the prototype today</th><th>Still to do</th></tr>
+    <tr><td>Outdated bank information</td><td>Draft and publish; content must be checked before publishing</td><td>Review reminders and a named content owner</td></tr>
+    <tr><td>Incorrect guidance</td><td>Answers only from configuration; unknowns go to staff; AI told to stay within branch facts</td><td>AI can still err: evaluate before enabling it</td></tr>
+    <tr><td>Privacy</td><td>Secret masking, private owner accounts, upload limits, security headers</td><td>Masking cannot catch every pattern; legal and security review</td></tr>
+    <tr><td>Speech recognition</td><td>Confirmations, typing and buttons</td><td>Test accents and noise; native-speaker review</td></tr>
+    <tr><td>Connectivity</td><td>Light pages; clear error messages</td><td>Offline fallback poster at the branch</td></tr>
+  </table>
+  <p class="src">BranchVoice is a hackathon prototype. It is not affiliated with any bank, holds no official bank data and cannot perform banking transactions.</p>
+</section>
+
+</body>
+</html>
