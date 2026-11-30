@@ -148,10 +148,11 @@ export default function Assistant({ config, preview }: { config: Snapshot; previ
 
   const act = useCallback((action: string, label: string) => { dispatch({ action, via: "button" }, label || undefined); }, [dispatch]);
 
-  const listen = () => {
+  /** `force` (the Try again button) tries the microphone even where it has already failed for good. */
+  const listen = (force = false) => {
     if (speech.listening || speech.starting) return speech.stopListening();
     const heardAs = listenLang(sessionRef.current, preferred);
-    speech.listen(speechLang(heardAs), (h) => dispatch({ text: h.text, alternatives: h.alternatives, confidence: h.confidence, heardAs, via: "voice" }));
+    speech.listen(speechLang(heardAs), (h) => dispatch({ text: h.text, alternatives: h.alternatives, confidence: h.confidence, heardAs, via: "voice" }), force);
   };
   const sendText = (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,6 +269,7 @@ export default function Assistant({ config, preview }: { config: Snapshot; previ
               <button className="chip" onClick={() => act("human", t("staff", lang))}><Person width={17} height={17} /> {t("staff", lang)}</button>
             </div>
             {voice === false && <p className="mt-3 rounded-lg bg-paper p-2.5 text-sm text-ink-soft">{t("noVoice", lang)}</p>}
+            {voice !== false && speech.ttsBlocked && <p role="status" className="mt-3 rounded-lg bg-paper p-2.5 text-sm text-ink-soft">{t("ttsBlocked", lang)}</p>}
           </div>
         </section>
         <section className="min-w-0"><Panels config={config} s={session} act={act} /></section>
@@ -294,7 +296,8 @@ export default function Assistant({ config, preview }: { config: Snapshot; previ
             <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg bg-bad-soft p-2.5 text-sm text-bad">
               <Alert className="mt-0.5 shrink-0" width={17} height={17} />
               <span className="flex-1">{t(`e_${speech.error}` as UiKey, lang)}</span>
-              {speech.error !== "unsupported" && speech.error !== "insecure" && <button className="btn-ghost shrink-0" onClick={listen}>{t("retry", lang)}</button>}
+              {/* No "Try again" where trying again cannot work. */}
+              {!["unsupported", "insecure", "brave", "language"].includes(speech.error) && <button className="btn-ghost shrink-0" onClick={() => listen(true)}>{t("retry", lang)}</button>}
             </div>
           )}
           {actions.length > 0 && (
@@ -309,8 +312,8 @@ export default function Assistant({ config, preview }: { config: Snapshot; previ
                 className="min-h-[56px] min-w-0 flex-1 bg-transparent py-2 text-[17px] outline-none placeholder:text-ink-mute" />
               {draft.trim() && <button type="submit" className="btn-soft !min-h-[48px] !px-3" disabled={busy} aria-label={t("send", lang)}><Send width={19} height={19} /></button>}
             </form>
-            <button onClick={listen} disabled={busy} aria-label={speech.starting ? t("starting", lang) : speech.listening ? t("listening", lang) : t("speak", lang)} aria-pressed={speech.listening}
-              className={`flex min-h-[64px] w-[116px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-base font-bold leading-tight text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50 ${speech.listening ? "bg-bad" : speech.starting ? "bg-brand-dark" : "bg-brand hover:bg-brand-dark"} ${speech.recSupported ? "" : "opacity-60"}`}>
+            <button onClick={() => listen()} disabled={busy} aria-label={speech.starting ? t("starting", lang) : speech.listening ? t("listening", lang) : t("speak", lang)} aria-pressed={speech.listening}
+              className={`flex min-h-[64px] w-[116px] shrink-0 flex-col items-center justify-center rounded-xl px-1 text-base font-bold leading-tight text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50 ${speech.listening ? "bg-bad" : speech.starting ? "bg-brand-dark" : "bg-brand hover:bg-brand-dark"} ${speech.recSupported && !speech.recBlocked ? "" : "opacity-60"}`}>
               {speech.listening ? <span className={`bv-bars flex h-7 items-center ${speech.hearing ? "" : "idle"}`} aria-hidden><span /><span /><span /><span /><span /></span> : <Mic width={28} height={28} />}
               <span>{micLabel}</span>
             </button>

@@ -1,6 +1,6 @@
 /** Voice selection and speech preparation. Run: npm test */
 import assert from "node:assert/strict";
-import { rankVoices, speechText, splitForSpeech, type VoiceLike } from "../src/lib/voice";
+import { plainReply, rankVoices, speechText, splitForSpeech, type VoiceLike } from "../src/lib/voice";
 
 let passed = 0;
 const test = (name: string, fn: () => void) => {
@@ -49,6 +49,19 @@ test("very long sentences are divided without losing words", () => {
   const parts = splitForSpeech(long);
   assert.ok(parts.length > 1 && parts.every((p) => p.text.length <= 180));
   assert.equal(parts.map((p) => p.text).join(" "), long);
+});
+
+test("scripted openers and exclamations are removed from replies", () => {
+  assert.equal(plainReply("Certainly! I would be happy to assist you. Please bring your PAN card."), "Please bring your PAN card.");
+  assert.equal(plainReply("Certainly! I'd be happy to help. Go to Counter 2!"), "Go to Counter 2.");
+  assert.equal(plainReply("Of course. Absolutely! The form is on your screen."), "The form is on your screen.");
+  assert.equal(plainReply("Sure. Let's open a savings account."), "Sure. Let's open a savings account.");
+  assert.equal(plainReply("Certainly!"), "Certainly.");
+  assert.equal(plainReply("ఫారం మీ స్క్రీన్‌పై ఉంది!"), "ఫారం మీ స్క్రీన్‌పై ఉంది.");
+});
+test("long pauses come after questions, short ones after statements", () => {
+  const [a, q] = splitForSpeech("Go to Counter 2. Shall we carry on?");
+  assert.ok(q.pause > a.pause && a.pause >= 250);
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

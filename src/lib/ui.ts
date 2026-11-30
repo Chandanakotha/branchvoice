@@ -95,6 +95,10 @@ const UI = {
   "e_no-mic": { en: "No microphone was found. Please type below.", te: "మైక్రోఫోన్ కనిపించలేదు. దయచేసి టైప్ చేయండి.", hi: "माइक्रोफ़ोन नहीं मिला। कृपया टाइप करें।" },
   e_network: { en: "Speech recognition needs an internet connection. Please check it, or type below.", te: "వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. చెక్ చేయండి, లేదా టైప్ చేయండి.", hi: "आवाज़ पहचानने के लिए इंटरनेट चाहिए। जाँचें, या टाइप करें।" },
   e_failed: { en: "Voice recognition failed. Please try again or type below.", te: "వాయిస్ గుర్తింపు విఫలమైంది. మళ్ళీ ప్రయత్నించండి లేదా టైప్ చేయండి.", hi: "आवाज़ पहचान नहीं हो पाई। फिर कोशिश करें या टाइप करें।" },
+  e_brave: { en: "Voice input doesn't work in the Brave browser. Please type below, or open this page in Chrome to speak. Spoken replies still work.", te: "Brave బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ పనిచేయదు. కింద టైప్ చేయండి, లేదా మాట్లాడటానికి ఈ పేజీని Chrome లో తెరవండి. జవాబులు వినిపిస్తాయి.", hi: "Brave ब्राउज़र में आवाज़ से इनपुट नहीं चलता। नीचे टाइप करें, या बोलने के लिए यह पेज Chrome में खोलें। जवाब सुनाई देते रहेंगे।" },
+  e_service: { en: "This browser isn't allowing voice input right now. Please type below, or try Chrome.", te: "ఈ బ్రౌజర్ ఇప్పుడు వాయిస్ ఇన్‌పుట్‌ను అనుమతించడం లేదు. కింద టైప్ చేయండి, లేదా Chrome వాడండి.", hi: "यह ब्राउज़र अभी आवाज़ से इनपुट नहीं ले रहा। नीचे टाइप करें, या Chrome आज़माएँ।" },
+  e_language: { en: "This browser can't listen in this language. Please type below.", te: "ఈ బ్రౌజర్ ఈ భాషలో వినలేదు. దయచేసి కింద టైప్ చేయండి.", hi: "यह ब्राउज़र इस भाषा में नहीं सुन सकता। कृपया नीचे टाइप करें।" },
+  ttsBlocked: { en: "The browser didn't play the answer. Tap “Listen again” to hear it.", te: "బ్రౌజర్ జవాబు వినిపించలేదు. వినడానికి “మళ్ళీ వినండి” నొక్కండి.", hi: "ब्राउज़र ने जवाब नहीं सुनाया। सुनने के लिए “फिर सुनें” दबाएँ।" },
   e_insecure: { en: "Voice needs a secure (https) connection. You can type below instead.", te: "వాయిస్‌కు సురక్షిత (https) కనెక్షన్ అవసరం. బదులుగా టైప్ చేయవచ్చు.", hi: "आवाज़ के लिए सुरक्षित (https) कनेक्शन चाहिए। आप टाइप कर सकते हैं।" },
 } as const;
 

@@ -1,6 +1,6 @@
 import type { Detour, EngineInput, EngineResult, Lang, Ref, Service, SessionState, Snapshot, StepKind } from "./types";
 import {
-  asksAutomatic, asksWhere, codeMatches, detectInfo, detectLanguage, detectTopic, globalCommand, has, isGenericWhere, isGreeting, isMissing,
+  asksAutomatic, asksWhere, codeMatches, isUnsure, detectInfo, detectLanguage, detectTopic, globalCommand, has, isGenericWhere, isGreeting, isMissing,
   isNext, isNo, isThanks, isYes, matchDocument, matchFaq, matchFunction, matchLocation, matchServices, normalize, spellId,
   spokenCode, wordCount, type Topic,
 } from "./nlu";
@@ -399,6 +399,9 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
     const match = matchServices(config, text);
     const short = wordCount(text) <= 4 && !match.ids.length && !topic;
 
+    /* "I don't know which service I need": the Help Desk asks, in the visitor's own words */
+    if (!match.ids.length && isUnsure(text)) return say([{ k: "help_desk" }]);
+
     /* plain "yes / next / no" */
     if (short && !isNo(text) && (isYes(text) || isNext(text))) return current ? advance() : say([{ k: "ask_need" }]);
     if (short && isNo(text)) return say([{ k: current ? "step_hint" : "bye" }]);
@@ -411,7 +414,8 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
     if (faq) return answer([{ k: "faq", p: { id: faq.serviceId, q: faq.faqId } }, ...(detectInfo(text) === "safety" ? [{ k: "safety" }] : [])]);
 
     const info = detectInfo(text);
-    if (info) return answer([{ k: info }]);
+    // "I forgot my ATM PIN" is a request for the PIN service, whose steps carry the same warning.
+    if (info && !(info === "safety" && match.ids.length)) return answer([{ k: info }]);
 
     /* "I don't have a PAN card" */
     if (current && isMissing(text)) {

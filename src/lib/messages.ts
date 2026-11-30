@@ -75,7 +75,7 @@ export const M: Record<string, Entry> = {
   say_again: {
     en: (_p, c) => c.open
       ? "Sorry, I didn't catch that. Please say it once more. క్షమించండి, ఇంకోసారి చెప్పండి. माफ़ कीजिए, एक बार फिर बोलिए।"
-      : "Sorry, I didn't catch that clearly. Could you please say it once more?",
+      : "Sorry, I didn't catch that. Could you say it again?",
     te: "క్షమించండి, సరిగ్గా వినిపించలేదు. దయచేసి ఇంకోసారి చెప్పండి.",
     hi: "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। कृपया एक बार फिर बोलिए।",
     teMix: "Sorry, సరిగ్గా వినిపించలేదు. Please ఇంకోసారి చెప్పండి.",
@@ -318,9 +318,9 @@ export const M: Record<string, Entry> = {
 
   /* ---------- global ---------- */
   human: {
-    en: (_p, c) => { const d = staffPoint(c.config); return join(["Of course. A staff member can help you in person.", d ? placeText(c, d.id) : "Please ask any staff member.", "Say continue when you want to come back."]); },
-    te: (_p, c) => { const d = staffPoint(c.config); return join(["తప్పకుండా. సిబ్బంది మీకు నేరుగా సహాయం చేస్తారు.", d ? placeText(c, d.id) : "ఏ సిబ్బందినైనా అడగండి.", "తిరిగి రావాలంటే కొనసాగించు అని చెప్పండి."]); },
-    hi: (_p, c) => { const d = staffPoint(c.config); return join(["ज़रूर। स्टाफ़ आपकी सीधे मदद करेगा।", d ? placeText(c, d.id) : "किसी भी स्टाफ़ से पूछिए।", "वापस आना हो तो आगे बोलिए।"]); },
+    en: (_p, c) => { const d = staffPoint(c.config); return join(["Okay. A staff member can help you in person.", d ? placeText(c, d.id) : "Please ask any staff member.", "Say continue when you want to come back."]); },
+    te: (_p, c) => { const d = staffPoint(c.config); return join(["సరే. సిబ్బంది మీకు నేరుగా సహాయం చేస్తారు.", d ? placeText(c, d.id) : "ఏ సిబ్బందినైనా అడగండి.", "తిరిగి రావాలంటే కొనసాగించు అని చెప్పండి."]); },
+    hi: (_p, c) => { const d = staffPoint(c.config); return join(["ठीक है। स्टाफ़ आपकी सीधे मदद करेगा।", d ? placeText(c, d.id) : "किसी भी स्टाफ़ से पूछिए।", "वापस आना हो तो आगे बोलिए।"]); },
     teMix: (_p, c) => { const d = staffPoint(c.config); return join(["Sure. Staff మీకు direct గా help చేస్తారు.", d ? placeText(c, d.id) : "ఎవరైనా staff ని అడగండి.", "తిరిగి రావాలంటే continue అని చెప్పండి."]); },
     hiMix: (_p, c) => { const d = staffPoint(c.config); return join(["Sure. Staff आपकी direct help करेंगे।", d ? placeText(c, d.id) : "किसी भी staff से पूछिए।", "वापस आना हो तो continue बोलिए।"]); },
   },
@@ -352,8 +352,15 @@ export const M: Record<string, Entry> = {
   },
   restart_cancel: { en: "Okay, we'll carry on.", te: "సరే, కొనసాగిద్దాం.", hi: "ठीक है, आगे बढ़ते हैं।", teMix: "Okay, continue చేద్దాం.", hiMix: "Okay, continue करते हैं।" },
   bye: {
-    en: "Thank you for visiting. If you need anything else, just speak or type below.", te: "వచ్చినందుకు ధన్యవాదాలు. ఇంకేమైనా కావాలంటే మాట్లాడండి లేదా టైప్ చేయండి.", hi: "आने के लिए धन्यवाद। और कुछ चाहिए तो बोलिए या टाइप कीजिए।",
+    en: "Thanks for coming in. If you need anything else, just speak or type below.", te: "వచ్చినందుకు ధన్యవాదాలు. ఇంకేమైనా కావాలంటే మాట్లాడండి లేదా టైప్ చేయండి.", hi: "आने के लिए धन्यवाद। और कुछ चाहिए तो बोलिए या टाइप कीजिए।",
     teMix: "Visit చేసినందుకు thank you. ఇంకేమైనా కావాలంటే మాట్లాడండి లేదా type చేయండి.", hiMix: "Visit करने के लिए thank you. और कुछ चाहिए तो बोलिए या type कीजिए।",
+  },
+  help_desk: {
+    en: "No problem, I'm at the Help Desk. Just tell me what you want to do, in your own words. For example: open an account, KYC, change your address or mobile number, a passbook, or a debit card or PIN problem. You can also tap a service below.",
+    te: "పర్వాలేదు, నేను హెల్ప్ డెస్క్ దగ్గర ఉన్నాను. మీరు ఏం చేయాలనుకుంటున్నారో మీ మాటల్లో చెప్పండి. ఉదాహరణకు: కొత్త ఖాతా, కేవైసీ, చిరునామా లేదా మొబైల్ నంబర్ మార్పు, పాస్‌బుక్, లేదా డెబిట్ కార్డ్, పిన్ సమస్య. కింద ఒక సేవను నొక్కవచ్చు కూడా.",
+    hi: "कोई बात नहीं, मैं हेल्प डेस्क पर हूँ। आप क्या करना चाहते हैं, अपने शब्दों में बताइए। जैसे: नया खाता, केवाईसी, पता या मोबाइल नंबर बदलना, पासबुक, या डेबिट कार्ड या पिन की समस्या। नीचे कोई सेवा दबा भी सकते हैं।",
+    teMix: "పర్వాలేదు, నేను Help Desk దగ్గర ఉన్నాను. మీరు ఏం చేయాలనుకుంటున్నారో మీ మాటల్లో చెప్పండి. Example: new account, KYC, address లేదా mobile number change, passbook, లేదా debit card, PIN problem. కింద ఒక service ని tap కూడా చేయవచ్చు.",
+    hiMix: "कोई बात नहीं, मैं Help Desk पर हूँ। आप क्या करना चाहते हैं, अपने words में बताइए। जैसे: new account, KYC, address या mobile number change, passbook, या debit card, PIN problem. नीचे कोई service tap भी कर सकते हैं।",
   },
   capabilities: {
     en: "I can explain the documents, show you the form and how to fill it, and point you to the right counter. You can also say repeat, simpler, back, or talk to staff.",

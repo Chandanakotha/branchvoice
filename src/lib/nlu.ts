@@ -393,3 +393,10 @@ export function codeMatches(heard: string, actual: string): boolean {
 
 /** Read an ID out loud character by character: "D, E, M, O". */
 export const spellId = (id: string) => id.replace(/[^A-Za-z0-9]/g, "").split("").join(", ");
+
+/** "I don't know which service I need", "naaku teliyadu", "pata nahi". */
+export const isUnsure = (t: string) => has(t, [
+  "don't know", "dont know", "do not know", "not sure", "no idea", "which service", "what service", "confused", "help desk",
+  "teliyadu", "teliyatledu", "telidu", "pata nahi", "pata nahin", "maloom nahi", "samajh nahi",
+  "पता नहीं", "मालूम नहीं", "कौन सी सेवा", "తెలియదు", "తెలియట్లేదు", "ఏ సేవ",
+]);

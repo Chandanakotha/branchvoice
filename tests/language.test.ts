@@ -107,7 +107,7 @@ test("the whole journey stays mixed, with document and counter names in English"
   assert.deepEqual([s.lang, s.mixed, s.step], ["te", true, "documents"]);
   assert.match(docs.reply, /ఈ documents తీసుకురండి: Identity proof/); assert.match(docs.reply, /PAN card or the accepted alternative/);
   const where = hear("counter ekkada undi", s);
-  assert.match(where.reply, /Counter 3 కి వెళ్ళండి/);
+  assert.match(where.reply, /Counter 1 కి వెళ్ళండి/);
 });
 
 console.log("Hindi mixed with English");
@@ -180,7 +180,7 @@ test("Telugu and Hindi evidence in equal measure: ask again", () => {
 });
 test("misheard speech is not passed to the AI service", () => {
   const r = hear("high neck umbrella zebra", { ...initialState(SAMPLE), lang: "en" });
-  assert.equal(r.res.unknown, undefined); assert.match(r.reply, /say it once more/);
+  assert.equal(r.res.unknown, undefined); assert.match(r.reply, /say it (once more|again)/);
 });
 test("a sentence garbled by another language's recogniser is asked again, in the right language", () => {
   // Spoken in Telugu, heard by hi-IN: "కథ" (story) came out instead of "ఖాతా" (account).
@@ -268,9 +268,10 @@ test("every mixed wording keeps English words in Latin letters", () => {
     }
   }
 });
-test("English sentences get an English voice; mixed sentences stay with the Telugu or Hindi voice", () => {
+test("a Telugu or Hindi reply keeps one voice, even for its English sentences; other scripts get their own voice", () => {
   const langs = (t: string, l: Lang) => planSpeech(t, l).map((p) => p.lang);
-  assert.deepEqual(langs("Sure, bank account కి help చేస్తాను. Carry the original documents and copies. ఇంకేమైనా help కావాలా?", "te"), ["te-IN", "en-IN", "te-IN"]);
+  assert.deepEqual(langs("Sure, bank account కి help చేస్తాను. Carry the original documents and copies. ఇంకేమైనా help కావాలా?", "te"), ["te-IN", "te-IN", "te-IN"]);
+  assert.deepEqual(langs("Sure. Staff आपकी direct help करेंगे। Thank you.", "hi"), ["hi-IN", "hi-IN", "hi-IN"]);
   assert.deepEqual(langs("Please say it once more. ఇంకోసారి చెప్పండి. एक बार फिर बोलिए।", "en"), ["en-IN", "te-IN", "hi-IN"]);
 });
 test("pieces of one sentence are joined, with repeats removed", () => {

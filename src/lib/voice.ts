@@ -83,19 +83,50 @@ function shorten(sentence: string): string[] {
   return out;
 }
 
-/** The language whose voice should read a sentence, judged by its script. (U+0964 and U+0965 are shared punctuation.) */
+/**
+ * The language whose voice should read a sentence. Telugu or Hindi script needs that language's voice.
+ * Sentences in Latin letters stay with the reply's own voice when it is Telugu or Hindi: Indian voices
+ * read English words well, and a different voice for "Sure." or "Thank you." sounds like a second
+ * person cutting in. (U+0964 and U+0965 are shared punctuation.)
+ */
 export function sentenceLang(sentence: string, primary: Lang): Lang {
   if (/[\u0c00-\u0c7f]/.test(sentence)) return "te";
   if (/[\u0900-\u0963\u0966-\u097f]/.test(sentence)) return "hi";
+  if (primary !== "en") return primary;
   return /[a-z]/i.test(sentence) ? "en" : primary;
 }
 
 /**
- * Sentences with the voice language for each. A mixed Telugu-English sentence is read whole by the
- * Telugu voice (changing voice mid-sentence sounds broken); a wholly English one gets an English voice.
+ * Sentences with the voice language for each. A whole reply is read by one voice; the voice changes
+ * only for a sentence written in another script, as in the three-language greeting.
  */
 export function planSpeech(text: string, primary: Lang): (SpeechPart & { lang: string })[] {
   return splitForSpeech(speechText(text, primary)).map((p) => ({ ...p, lang: speechLang(sentenceLang(p.text, primary)) }));
+}
+
+/** Openers that make a reply sound scripted. Only whole leading phrases are removed. */
+const FILLER = [
+  /^(certainly|absolutely|of course|sure thing|great question|good question|no worries)\s*[!.,]\s*/i,
+  /^(i(?:'d| would) be (?:happy|glad|delighted) to (?:help|assist)(?: you)?(?: with that)?)\s*[!.]\s*/i,
+  /^(i(?:'m| am) (?:happy|glad|here) to (?:help|assist)(?: you)?(?: with that)?)\s*[!.]\s*/i,
+  /^(thank you for (?:your question|asking|reaching out))\s*[!.]\s*/i,
+];
+
+/**
+ * A reply as a patient person at the counter would say it: no stacked "Certainly! I'd be happy to
+ * assist you!" openers and no exclamation marks, which voices read as forced cheerfulness.
+ */
+export function plainReply(text: string): string {
+  let t = text.trim();
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const re of FILLER) {
+      const next = t.replace(re, "");
+      if (next !== t && next.trim()) { t = next; changed = true; }
+    }
+  }
+  t = t.replace(/!+/g, ".").replace(/\.{2,}/g, ".").replace(/\s+/g, " ").trim();
+  return t.charAt(0).toLocaleUpperCase() + t.slice(1);
 }
 
 /** One utterance per sentence, with a short breath after each and a longer one after a question. */
@@ -109,6 +140,8 @@ export function splitForSpeech(text: string): SpeechPart[] {
   }
   return sentences.flatMap((s) => {
     const parts = shorten(s);
-    return parts.map((p, i) => ({ text: p, pause: i < parts.length - 1 ? 60 : /\?$/.test(p) ? 380 : 240 }));
+    // Browsers add about 250 ms between utterances, so these give a natural 0.5 s breath after a
+    // sentence and a longer one after a question, when the listener is expected to answer.
+    return parts.map((p, i) => ({ text: p, pause: i < parts.length - 1 ? 60 : /\?$/.test(p) ? 450 : 280 }));
   });
 }
