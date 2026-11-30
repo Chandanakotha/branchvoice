@@ -16,7 +16,7 @@
     "start": "node scripts/start.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --ext .ts,.tsx,.mjs src tests scripts",
-    "test": "tsx tests/engine.test.ts && tsx tests/security.test.ts",
+    "test": "tsx tests/engine.test.ts && tsx tests/security.test.ts && tsx tests/voice.test.ts && tsx tests/language.test.ts",
     "test:api": "tsx tests/api.test.ts"
   },
   "dependencies": {

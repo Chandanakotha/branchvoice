@@ -172,7 +172,7 @@ export interface BankSummary {
 
 /* ================= conversation ================= */
 
-export type Stage = "language" | "branchId" | "branchConfirm" | "need" | "service";
+export type Stage = "branchId" | "branchConfirm" | "need" | "service";
 export type StepKind = "overview" | "documents" | "form" | "fields" | "location" | "complete";
 
 /** A short side trip. The visitor returns to where they were with "continue". */
@@ -200,7 +200,16 @@ export interface ChatMsg {
 }
 
 export interface SessionState {
+  /** Detected from what the visitor says, or chosen by hand. Null until something tells us. */
   lang: Lang | null;
+  /** The visitor mixes everyday English into Telugu or Hindi, so replies do too. */
+  mixed: boolean;
+  /** The language was chosen by hand, so speech no longer changes it. */
+  langLocked: boolean;
+  /** A different language for the microphone to try, after speech that was not understood. */
+  listen: Lang | null;
+  /** Spoken requests in a row that were not understood. */
+  misses: number;
   stage: Stage;
   candidate: string | null;
   idAttempts: number;
@@ -218,8 +227,10 @@ export interface EngineInput {
   alternatives?: string[];
   action?: string;
   via?: "voice" | "text" | "button";
-  /** Recognition confidence (0–1, 0 = unknown). Low confidence never confirms anything. */
+  /** Recognition confidence (0–1, 0 = unknown). Low confidence is never acted on. */
   confidence?: number;
+  /** The language the speech recogniser was set to. */
+  heardAs?: Lang;
 }
 
 export interface EngineResult {

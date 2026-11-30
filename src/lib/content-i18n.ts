@@ -43,26 +43,26 @@ const T: Record<string, [te: string, hi: string]> = {
 
   /* details and instructions */
   "Tell the staff which details have changed, such as your address, mobile number or identity document.": ["చిరునామా, మొబైల్ నంబర్ లేదా గుర్తింపు పత్రం వంటి ఏ వివరాలు మారాయో సిబ్బందికి చెప్పండి.", "स्टाफ़ को बताइए कि कौन-सी जानकारी बदली है, जैसे पता, मोबाइल नंबर या पहचान पत्र।"],
-  "Collect the form from the enquiry section.": ["విచారణ విభాగం నుండి ఫారం తీసుకోండి.", "पूछताछ काउंटर से फ़ॉर्म लीजिए।"],
-  "Fill in your details exactly as they appear on your identity proof.": ["మీ గుర్తింపు పత్రంలో ఉన్నట్లే వివరాలు రాయండి.", "अपनी जानकारी ठीक वैसे भरिए जैसी पहचान पत्र पर है।"],
-  "Carry the original documents and copies.": ["అసలు పత్రాలు, వాటి కాపీలు తీసుకురండి.", "मूल दस्तावेज़ और उनकी कॉपी साथ रखिए।"],
-  "Submit the form at the assigned counter.": ["సూచించిన కౌంటర్‌లో ఫారం ఇవ్వండి.", "बताए गए काउंटर पर फ़ॉर्म जमा कीजिए।"],
-  "Fill in the details that need to be updated.": ["అప్‌డేట్ చేయాల్సిన వివరాలు రాయండి.", "जो जानकारी बदलनी है वह भरिए।"],
-  "Submit the form with your documents at the assigned counter.": ["పత్రాలతో పాటు ఫారాన్ని సూచించిన కౌంటర్‌లో ఇవ్వండి.", "दस्तावेज़ों के साथ फ़ॉर्म बताए गए काउंटर पर जमा कीजिए।"],
-  "Take your passbook to the assigned counter.": ["మీ పాస్‌బుక్‌ను సూచించిన కౌంటర్‌కి తీసుకెళ్ళండి.", "अपनी पासबुक बताए गए काउंटर पर ले जाइए।"],
+  "Collect the form from the enquiry section.": ["ఎంక్వైరీ కౌంటర్ దగ్గర ఫారం తీసుకోండి.", "पूछताछ काउंटर से फ़ॉर्म लीजिए।"],
+  "Fill in your details exactly as they appear on your identity proof.": ["మీ ఐడీ ప్రూఫ్‌లో ఉన్నట్లే మీ డీటెయిల్స్ రాయండి.", "अपनी जानकारी ठीक वैसे भरिए जैसी पहचान पत्र पर है।"],
+  "Carry the original documents and copies.": ["ఒరిజినల్ డాక్యుమెంట్లు, వాటి కాపీలు తీసుకురండి.", "ओरिजिनल डॉक्यूमेंट और उनकी कॉपी साथ रखिए।"],
+  "Submit the form at the assigned counter.": ["చెప్పిన కౌంటర్‌లో ఫారం ఇవ్వండి.", "बताए गए काउंटर पर फ़ॉर्म जमा कीजिए।"],
+  "Fill in the details that need to be updated.": ["అప్‌డేట్ చేయాల్సిన డీటెయిల్స్ రాయండి.", "जो जानकारी बदलनी है वह भरिए।"],
+  "Submit the form with your documents at the assigned counter.": ["డాక్యుమెంట్లతో పాటు ఫారం చెప్పిన కౌంటర్‌లో ఇవ్వండి.", "दस्तावेज़ों के साथ फ़ॉर्म बताए गए काउंटर पर जमा कीजिए।"],
+  "Take your passbook to the assigned counter.": ["మీ పాస్‌బుక్ చెప్పిన కౌంటర్‌కి తీసుకెళ్ళండి.", "अपनी पासबुक बताए गए काउंटर पर ले जाइए।"],
   "Check the printed entries before you leave.": ["వెళ్ళే ముందు ప్రింట్ అయిన ఎంట్రీలు చూసుకోండి.", "जाने से पहले छपी एंट्री जाँच लीजिए।"],
-  "Fill in your account details.": ["మీ ఖాతా వివరాలు రాయండి.", "अपने खाते की जानकारी भरिए।"],
-  "Collect the request slip from the enquiry section.": ["విచారణ విభాగం నుండి అభ్యర్థన స్లిప్ తీసుకోండి.", "पूछताछ काउंटर से अनुरोध पर्ची लीजिए।"],
-  "Submit the slip at the assigned counter.": ["సూచించిన కౌంటర్‌లో స్లిప్ ఇవ్వండి.", "बताए गए काउंटर पर पर्ची जमा कीजिए।"],
+  "Fill in your account details.": ["మీ అకౌంట్ డీటెయిల్స్ రాయండి.", "अपने खाते की जानकारी भरिए।"],
+  "Collect the request slip from the enquiry section.": ["ఎంక్వైరీ కౌంటర్ దగ్గర రిక్వెస్ట్ స్లిప్ తీసుకోండి.", "पूछताछ काउंटर से अनुरोध पर्ची लीजिए।"],
+  "Submit the slip at the assigned counter.": ["చెప్పిన కౌంటర్‌లో స్లిప్ ఇవ్వండి.", "बताए गए काउंटर पर पर्ची जमा कीजिए।"],
   "Never share your card PIN or OTP with anyone.": ["మీ కార్డు PIN లేదా OTP ఎవరికీ చెప్పకండి.", "अपने कार्ड का PIN या OTP किसी को न बताएँ।"],
   "Keep your phone with you.": ["మీ ఫోన్ మీతో ఉంచుకోండి.", "अपना फ़ोन साथ रखिए।"],
-  "Explain the problem to the staff at the assigned counter.": ["సూచించిన కౌంటర్‌లో సిబ్బందికి సమస్య చెప్పండి.", "बताए गए काउंटर पर स्टाफ़ को दिक्कत बताइए।"],
+  "Explain the problem to the staff at the assigned counter.": ["చెప్పిన కౌంటర్‌లో సిబ్బందికి ప్రాబ్లమ్ చెప్పండి.", "बताए गए काउंटर पर स्टाफ़ को दिक्कत बताइए।"],
   "Never share your password, PIN or OTP with anyone.": ["మీ పాస్‌వర్డ్, PIN లేదా OTP ఎవరికీ చెప్పకండి.", "अपना पासवर्ड, PIN या OTP किसी को न बताएँ।"],
   "Write your new address exactly as it appears on the address proof.": ["చిరునామా రుజువులో ఉన్నట్లే కొత్త చిరునామా రాయండి.", "नया पता ठीक वैसे लिखिए जैसा पते के प्रमाण पर है।"],
   "Visit the branch in person.": ["మీరే స్వయంగా శాఖకు రావాలి.", "आप ख़ुद शाखा आइए।"],
   "Fill in the old and new mobile numbers.": ["పాత, కొత్త మొబైల్ నంబర్లు రాయండి.", "पुराना और नया मोबाइल नंबर भरिए।"],
   "The staff will verify your identity before changing the number.": ["నంబర్ మార్చే ముందు సిబ్బంది మీ గుర్తింపు తనిఖీ చేస్తారు.", "नंबर बदलने से पहले स्टाफ़ आपकी पहचान जाँचेगा।"],
-  "Tell the staff at the enquiry section what you need.": ["మీకు ఏం కావాలో విచారణ విభాగంలో సిబ్బందికి చెప్పండి.", "पूछताछ काउंटर पर स्टाफ़ को अपना काम बताइए।"],
+  "Tell the staff at the enquiry section what you need.": ["మీకు ఏం కావాలో ఎంక్వైరీ కౌంటర్ దగ్గర సిబ్బందికి చెప్పండి.", "पूछताछ काउंटर पर स्टाफ़ को अपना काम बताइए।"],
   "Fill in a deposit or withdrawal slip.": ["జమ లేదా విత్‌డ్రాయల్ స్లిప్ నింపండి.", "जमा या निकासी पर्ची भरिए।"],
   "Take it to the cash counter with your passbook.": ["పాస్‌బుక్‌తో పాటు నగదు కౌంటర్‌కి తీసుకెళ్ళండి.", "पासबुक के साथ नकद काउंटर पर ले जाइए।"],
 
@@ -150,6 +150,14 @@ const HINDI_OBLIQUE: Record<string, string> = {
 /** The name as it appears in front of a Hindi postposition; the same as `tc` in other languages. */
 export function tcBefore(text: string, lang: Lang): string {
   return (lang === "hi" && HINDI_OBLIQUE[text.trim()]) || tc(text, lang);
+}
+
+/**
+ * Configured text for a visitor who may be mixing English in. Names (services, documents, counters)
+ * then stay in English, as people say them; full sentences are still translated.
+ */
+export function localize(text: string, lang: Lang, mixed = false): string {
+  return mixed && !/[.!?।]$/.test(text.trim()) ? text : tc(text, lang);
 }
 
 export function tc(text: string, lang: Lang): string {

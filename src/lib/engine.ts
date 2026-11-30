@@ -1,10 +1,11 @@
 import type { Detour, EngineInput, EngineResult, Lang, Ref, Service, SessionState, Snapshot, StepKind } from "./types";
 import {
-  asksWhere, codeMatches, detectInfo, detectLanguage, detectTopic, globalCommand, has, isGenericWhere, isGreeting, isMissing,
+  asksAutomatic, asksWhere, codeMatches, detectInfo, detectLanguage, detectTopic, globalCommand, has, isGenericWhere, isGreeting, isMissing,
   isNext, isNo, isThanks, isYes, matchDocument, matchFaq, matchFunction, matchLocation, matchServices, normalize, spellId,
   spokenCode, wordCount, type Topic,
 } from "./nlu";
 import { tc } from "./content-i18n";
+import { applyStyle, detectStyle, listenLang, nextListenLang } from "./language";
 import { redact } from "./redact";
 
 /**
@@ -14,8 +15,10 @@ import { redact } from "./redact";
  * questions the engine flags as `unknown`.
  */
 
-export const initialState = (): SessionState => ({
-  lang: null, stage: "language", candidate: null, idAttempts: 0, serviceId: null, step: "overview",
+/** There is no language step: the visitor just speaks, and the language is worked out from that. */
+export const initialState = (config?: Pick<Snapshot, "requireBranchId">): SessionState => ({
+  lang: null, mixed: false, langLocked: false, listen: null, misses: 0,
+  stage: config?.requireBranchId ? "branchId" : "need", candidate: null, idAttempts: 0, serviceId: null, step: "overview",
   fieldIndex: 0, docsChecked: [], detour: null, pendingRestart: false, lastSay: [{ k: "welcome" }],
 });
 
@@ -36,7 +39,10 @@ export function stepsFor(s: Service): StepKind[] {
 }
 
 /** Drop references to things that were edited away since the visitor's last page load. */
-export function reconcile(config: Snapshot, s: SessionState): SessionState {
+export function reconcile(config: Snapshot, saved: SessionState): SessionState {
+  // Visits saved by an earlier version lack the newer fields, and may be at the removed language step.
+  if ((saved.stage as string) === "language") return initialState(config);
+  const s = { ...initialState(config), ...saved };
   if (s.stage !== "service") return { ...s, detour: null };
   const service = findService(config, s.serviceId);
   if (!service) return { ...s, stage: "need", serviceId: null, step: "overview", fieldIndex: 0, docsChecked: [], detour: null };
@@ -48,7 +54,6 @@ export function reconcile(config: Snapshot, s: SessionState): SessionState {
 export function stepPrompt(config: Snapshot, s: SessionState, simple = false): Ref[] {
   const r = (k: string, p?: Ref["p"]): Ref => ({ k, p, s: simple || undefined });
   switch (s.stage) {
-    case "language": return [r("welcome")];
     case "branchId": return [r("ask_branch")];
     case "branchConfirm": return [r("confirm_id", { spoken: spellId(s.candidate ?? "") })];
     case "need": return [r("ask_need")];
@@ -79,10 +84,47 @@ export function cleanInput(stage: SessionState["stage"], input: EngineInput): { 
 
 export function step(config: Snapshot, prev: SessionState, raw: EngineInput): EngineResult {
   const { input, redacted } = cleanInput(prev.stage, raw);
-  const result = respond(config, prev, input);
+  const result = converse(config, prev, input);
   if (!redacted) return result;
   const say: Ref[] = [{ k: "privacy" }, ...result.say.filter((r) => r.k !== "safety" && r.k !== "privacy")];
   return { ...result, say, redacted: true, state: { ...result.state, lastSay: say }, effects: result.effects?.filter((e) => e !== "silent") };
+}
+
+/** Below this the recogniser's own guess is too unreliable to act on. */
+const UNSURE = 0.4;
+
+/** Works out the language of what was said, then answers it, or asks for it to be said again. */
+function converse(config: Snapshot, prev: SessionState, input: EngineInput): EngineResult {
+  const text = (input.text ?? "").trim();
+  if (!text || input.action) return respond(config, prev, input);
+  const voice = input.via === "voice";
+  const heardAs = input.heardAs ?? listenLang(prev);
+  // "Repeat" should still repeat the last real answer, so lastSay is left alone.
+  const sayAgain = (s: SessionState): EngineResult => ({
+    state: { ...s, misses: s.misses + 1, listen: voice && !s.langLocked ? nextListenLang(heardAs) : null },
+    say: [{ k: "say_again" }],
+  });
+  const detected = detectStyle(text);
+  const unsure = voice && !!input.confidence && input.confidence < UNSURE && prev.stage !== "branchConfirm" && globalCommand(text) !== "stop";
+  if (unsure || (voice && detected.conflict)) return sayAgain(prev);
+
+  // Spelled-out letters of a Branch ID say nothing about the visitor's language.
+  const isId = (prev.stage === "branchId" || prev.stage === "branchConfirm") && spokenCode(text).length >= 3 && (detected.byScript || detected.strength !== "strong");
+  const heard = isId ? prev : { ...prev, ...applyStyle(prev, detected) };
+  const result = respond(config, heard, input);
+  const clear = detected.strength === "strong";
+  // Words written by another language's recogniser are often wrong. If they make no sense, say so and
+  // listen again in the language they point to, instead of answering a question nobody asked.
+  if (result.unknown && voice && detected.lang && detected.lang !== heardAs && !heard.langLocked) {
+    return { state: { ...heard, misses: heard.misses + 1, listen: null }, say: [{ k: "say_again" }] };
+  }
+  // Nothing recognisable was understood: ask again rather than guess (or pass noise to the AI service).
+  if (result.unknown && !clear && (voice || !heard.lang)) return sayAgain(heard);
+  const misses = result.unknown ? heard.misses + 1 : 0;
+  // Repeated misses suggest the wrong recogniser, unless the words themselves confirm it is the right one.
+  const rightEar = clear && !detected.byScript && detected.lang === heardAs;
+  const listen = voice && result.unknown && misses >= 2 && !rightEar && !heard.langLocked ? nextListenLang(heardAs) : null;
+  return { ...result, state: { ...result.state, misses, listen } };
 }
 
 function respond(config: Snapshot, prev: SessionState, input: EngineInput): EngineResult {
@@ -96,7 +138,7 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
     return { state: s, say: refs, ...extra };
   };
   const silent = (): EngineResult => ({ state: s, say: [], effects: ["silent"] });
-  const restart = (): EngineResult => ({ state: initialState(), say: [{ k: "welcome" }], effects: ["restart"] });
+  const restart = (): EngineResult => ({ state: initialState(config), say: [{ k: "welcome" }], effects: ["restart"] });
   const prompt = (simple = false) => stepPrompt(config, s, simple);
 
   /* ----- restart confirmation ----- */
@@ -111,8 +153,8 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
   }
 
   /* ----- commands that work everywhere ----- */
-  if (!action && text && s.stage !== "language") {
-    const command = globalCommand(text, s.stage);
+  if (!action && text) {
+    const command = globalCommand(text);
     // "update my passbook again" is a request, not "repeat"; "where is the manager room" is a place.
     const isRequest = (command === "repeat" || command === "stop" || command === "back") && matchServices(config, text).ids.length > 0;
     const isPlace = command === "human" && detectTopic(text) === "location" && !!matchLocation(config, text);
@@ -124,12 +166,10 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
     case "repeat": return { state: s, say: s.lastSay };
     case "simplify": return say(prompt(true), { effects: ["slow"] });
     case "restart":
-      if (s.stage === "language") return restart();
       s.pendingRestart = true;
       return say([{ k: "restart_confirm" }]);
     case "restart:confirm": return restart();
     case "human":
-      if (!s.lang) break;
       s.detour = { kind: "human" };
       return say([{ k: "human" }]);
     case "langPicker":
@@ -139,14 +179,19 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
       return say([{ k: "capabilities" }, ...(s.stage === "service" ? prompt(true) : [])]);
     case "back": return goBack();
   }
-  if (action?.startsWith("lang:")) return setLanguage(action.slice(5) as Lang);
+  if (action === "lang:auto") return autoLanguage();
+  // A button, or a request such as "Hindi mein bolo", fixes the language. A language name on its own only switches.
+  if (action?.startsWith("lang:")) return setLanguage(action.slice(5) as Lang, !!input.action || wordCount(text) > 1);
 
   /* ----- returning from a side trip ----- */
   const detour: Detour = s.detour;
   if (detour) {
     if (detour.kind === "language") {
       const l = detectLanguage(text);
-      return l ? setLanguage(l) : say([{ k: "lang_pick" }]);
+      if (l) return setLanguage(l, wordCount(text) > 1);
+      if (asksAutomatic(text)) return autoLanguage();
+      // Anything else is a request: choosing a language is never compulsory.
+      if (!text && !action) return say([{ k: "lang_pick" }]);
     }
     const yes = action === "yes" || (!action && !isNo(text) && wordCount(text) <= 4 && (isYes(text) || isNext(text)));
     const no = action === "no" || (!action && wordCount(text) <= 4 && isNo(text));
@@ -165,10 +210,6 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
 
   /* ----- stage handlers ----- */
   switch (s.stage) {
-    case "language": {
-      const l = detectLanguage(text);
-      return l ? setLanguage(l) : say([{ k: "lang_unclear" }]);
-    }
     case "branchId": {
       if (action?.startsWith("id:")) return proposeId(action.slice(3));
       if (text && has(text, ["don t know", "do not know", "not sure", "where is it", "where do i find", "pata nahi", "maloom nahi", "teliyadu", "पता नहीं", "मालूम नहीं", "తెలియదు", "ఎక్కడ ఉంది"])) {
@@ -215,14 +256,20 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
 
   /* ================= helpers (closures over s) ================= */
 
-  function setLanguage(l: Lang): EngineResult {
+  function setLanguage(l: Lang, lock: boolean): EngineResult {
+    if (l !== s.lang) s.mixed = false;
     s.lang = l;
+    s.langLocked = lock;
+    s.listen = null;
     s.detour = null;
-    if (s.stage === "language") {
-      s.stage = config.requireBranchId ? "branchId" : "need";
-      return say([{ k: "lang_set" }, ...prompt()]);
-    }
     return say([{ k: "lang_set" }, ...prompt()]);
+  }
+
+  function autoLanguage(): EngineResult {
+    s.langLocked = false;
+    s.listen = null;
+    s.detour = null;
+    return say([{ k: "lang_auto" }, ...prompt()]);
   }
 
   function resume(): EngineResult {
@@ -290,12 +337,12 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
   function goBack(): EngineResult {
     if (s.detour) return resume();
     switch (s.stage) {
-      case "language": return say([{ k: "at_start" }, ...prompt()]);
-      case "branchId": s.stage = "language"; return say([{ k: "lang_pick" }]);
+      case "branchId": return say([{ k: "at_start" }, ...prompt()]);
       case "branchConfirm": s.stage = "branchId"; s.candidate = null; return say(prompt());
       case "need":
-        s.stage = config.requireBranchId ? "branchId" : "language";
-        return say(s.stage === "language" ? [{ k: "lang_pick" }] : prompt());
+        if (!config.requireBranchId) return say([{ k: "at_start" }, ...prompt()]);
+        s.stage = "branchId";
+        return say(prompt());
       case "service": {
         const service = findService(config, s.serviceId)!;
         if (s.step === "fields" && s.fieldIndex > 0) { s.fieldIndex -= 1; return say(prompt()); }
@@ -429,17 +476,16 @@ function respond(config: Snapshot, prev: SessionState, input: EngineInput): Engi
 }
 
 /** Progress shown at the top of the assistant. */
-export const PROGRESS = ["language", "need", "overview", "documents", "form", "location", "complete"] as const;
+export const PROGRESS = ["need", "overview", "documents", "form", "location", "complete"] as const;
 export type ProgressStep = (typeof PROGRESS)[number] | "branch";
 
 export function progressOf(config: Snapshot, s: SessionState): { steps: ProgressStep[]; index: number } {
   const service = findService(config, s.serviceId);
   const kinds: StepKind[] = service ? stepsFor(service) : ["overview", "documents", "form", "location", "complete"];
   const mid = kinds.filter((x): x is Exclude<StepKind, "fields"> => x !== "fields");
-  const steps: ProgressStep[] = ["language", ...(config.requireBranchId ? ["branch" as const] : []), "need", ...mid];
+  const steps: ProgressStep[] = [...(config.requireBranchId ? ["branch" as const] : []), "need", ...mid];
   const at: ProgressStep =
-    s.stage === "language" ? "language"
-      : s.stage === "branchId" || s.stage === "branchConfirm" ? "branch"
+    s.stage === "branchId" || s.stage === "branchConfirm" ? "branch"
       : s.stage === "need" ? "need"
       : s.step === "fields" ? "form" : s.step;
   return { steps, index: Math.max(0, steps.indexOf(at)) };

@@ -30,9 +30,9 @@ export const wordCount = (t: string) => tokens(t).length;
 const L = {
   yes: ["yes", "yeah", "yep", "yup", "ya", "correct", "right", "ok", "okay", "sure", "confirm", "confirmed", "yes please",
     "ha", "haan", "han", "haa", "ji", "ji haan", "sahi", "sahi hai", "theek", "thik", "avunu", "avnu", "aunu", "sare", "sari", "correct ga",
-    "हाँ", "हां", "हा ", "जी", "सही", "ठीक", "यस", "ओके", "बिल्कुल", "అవును", "సరే", "సరి", "ఔను", "యెస్", "ఎస్", "ఓకే", "కరెక్ట్", "సరైనది"],
+    "हाँ", "हां", " हा ", " जी ", "सही", "ठीक", "यस", "ओके", "बिल्कुल", "అవును", "సరే", "సరి", "ఔను", "యెస్", " ఎస్ ", "ఓకే", "కరెక్ట్", "సరైనది"],
   no: ["no", "nope", "not", "nahi", "nahin", "nai", "galat", "wrong", "incorrect", "kaadu", "kadu", "ledu", "vaddu", "thappu",
-    "नहीं", "नही", "ना ", "गलत", "ग़लत", "नो", "కాదు", "లేదు", "వద్దు", "తప్పు", "నో"],
+    "नहीं", "नही", " ना ", "गलत", "ग़लत", " नो ", "కాదు", "లేదు", "వద్దు", "తప్పు", " నో "],
   next: ["next", "continue", "go on", "proceed", "ready", "done", "move on", "go ahead", "next step", "carry on", "finished", "filled",
     "aage", "agla", "agle", "chalo", "ho gaya", "ho gya", "hogaya", "mundu", "tarvata", "taruvata", "ayipoyindi", "aipoyindi", "kanasaginchu",
     "नेक्स्ट", "आगे", "अगला", "अगले", "चलो", "चलिए", "हो गया", "तैयार", "जारी",
@@ -54,7 +54,7 @@ const L = {
     "स्टाफ", "स्टाफ़", "कर्मचारी", "अधिकारी", "इंसान", "किसी से बात",
     "సిబ్బంది", "స్టాఫ్", "అధికారి", "ఉద్యోగి", "మనిషి"],
   stop: ["stop", "quiet", "be quiet", "stop talking", "shut up", "ruko", "bas", "chup", "aagu", "aapu", "aapandi",
-    "रुको", "रुकिए", "बस", "चुप", "ఆగు", "ఆపు", "ఆపండి", "ఆగండి"],
+    "रुको", "रुकिए", " बस ", "चुप", "ఆగు", "ఆపు", "ఆపండి", "ఆగండి"],
   langWord: ["language", "bhasha", "bhasa", "basha", "भाषा", "భాష"],
   langMod: ["in", "mein", "me", "lo", "speak", "talk", "switch", "change", "use", "please", "में", "बोलो", "बोलिए", "లో", "మాట్లాడు", "మాట్లాడండి"],
   capabilities: ["what can you do", "how does this work", "how to use", "kya kar sakte", "emi cheyagalavu", "ఏం చేయగలవు", "क्या कर सकते"],
@@ -75,14 +75,14 @@ export function detectLanguage(t: string): Lang | null {
   return hits.length === 1 ? hits[0] : null;
 }
 
-export type GlobalAction = "stop" | "repeat" | "simplify" | "restart" | "human" | "back" | "langPicker" | "capabilities" | `lang:${Lang}`;
+export type GlobalAction = "stop" | "repeat" | "simplify" | "restart" | "human" | "back" | "langPicker" | "capabilities" | `lang:${Lang | "auto"}`;
 
 /** Commands that work at every step. Returns null when the text is not a global command. */
-export function globalCommand(t: string, stage: string): GlobalAction | null {
+export function globalCommand(t: string): GlobalAction | null {
   const words = wordCount(t);
   // Language switch: "in Hindi", "Telugu lo", "change language to English" — or just the language name.
   const lang = detectLanguage(t);
-  if (lang && stage !== "language" && (words <= 2 || has(t, L.langMod) || has(t, L.langWord))) return `lang:${lang}`;
+  if (lang && (words <= 2 || has(t, L.langMod) || has(t, L.langWord))) return `lang:${lang}`;
   if (has(t, L.langWord)) return "langPicker";
   if (has(t, L.restart)) return "restart";
   if (words <= 4 && has(t, L.stop)) return "stop";
@@ -94,12 +94,15 @@ export function globalCommand(t: string, stage: string): GlobalAction | null {
   return null;
 }
 
+/** "Detect my language automatically again." */
+export const asksAutomatic = (t: string) => wordCount(t) <= 4 && has(t, ["automatic", "auto", "automatically", "ऑटो", "ऑटोमैटिक", "ఆటో", "ఆటోమేటిక్"]);
+
 /* ---------------- what is the visitor asking about? ---------------- */
 
 export type Topic = "documents" | "form" | "fields" | "location" | "overview";
 
-const WHERE = ["where", "which counter", "which desk", "what counter", "go to", "how to reach", "location", "kahan", "kaha", "kidhar", "kis counter", "ekkada", "ekkadiki",
-  "कहाँ", "कहां", "किधर", "किस काउंटर", "ఎక్కడ", "ఏ కౌంటర్"];
+const WHERE = ["where", "which counter", "which desk", "what counter", "go to", "how to reach", "location", "kahan", "kaha", "kidhar", "kis counter", "ekkada", "ekkadiki", "yekkada",
+  "कहाँ", "कहां", "किधर", "किस काउंटर", "ఎక్కడ", "ఏ కౌంటర్", "इक्कड़ा", "एक्कड़", "येक्कड़ा", "वेयर", "व्हेयर", "కహా", "వేర్"];
 const DOCS = ["document", "documents", "papers", "proof", "proofs", "what to bring", "what should i bring", "what do i bring", "what do i need", "what to carry", "what should i carry", "kya lana", "kagaz", "kagaj", "dastavez", "patralu",
   "दस्तावेज़", "दस्तावेज", "कागज़", "कागज", "పత్రాలు", "పత్రం", "డాక్యుమెంట్"];
 const FORM = ["form", "forms", "sample", "example form", "फॉर्म", "फ़ॉर्म", "ఫారం", "ఫామ్", "ఫారమ్"];
@@ -131,8 +134,8 @@ export const isGreeting = (t: string) => wordCount(t) <= 2 && has(t, ["hello", "
 
 /* Words that carry no subject in "where do I go?" */
 const WHERE_FILLER = new Set(["where", "which", "what", "counter", "desk", "section", "do", "does", "i", "go", "to", "should", "must", "need", "is", "are", "the", "my", "me", "now", "next", "then", "submit", "give", "hand", "over", "in", "on", "at", "form", "it", "this", "that", "these", "for", "please", "can", "we", "have", "has", "after", "am", "a", "an", "of", "work", "done", "location", "how", "reach", "will", "ok", "okay", "so", "and", "get", "done",
-  "kahan", "kaha", "kidhar", "kis", "jana", "jaana", "jaun", "hai", "mujhe", "par", "jama", "karna", "karu", "ekkada", "ekkadiki", "vellali", "nenu", "ivvali"]);
-const WHERE_FILLER_INDIC = ["कहाँ", "कहां", "किधर", "किस", "काउंटर", "जाना", "जाऊ", "जाए", "है", "मुझे", "जमा", "कर", "फॉर्म", "फ़ॉर्म", "यह", "इस", "ఎక్కడ", "ఏ", "కౌంటర్", "వెళ్ళ", "వెళ్ల", "నేను", "ఇవ్వ", "ఫారం", "ఫామ్", "ఇది", "దీన్ని", "చేయాలి"];
+  "kahan", "kaha", "kidhar", "kis", "jana", "jaana", "jaun", "hai", "mujhe", "par", "jama", "karna", "karu", "ekkada", "ekkadiki", "yekkada", "vellali", "nenu", "ivvali", "undi", "undhi"]);
+const WHERE_FILLER_INDIC = ["कहाँ", "कहां", "किधर", "किस", "काउंटर", "जाना", "जाऊ", "जाए", "है", "मुझे", "जमा", "कर", "फॉर्म", "फ़ॉर्म", "यह", "इस", "ఎక్కడ", "ఏ", "కౌంటర్", "ఉంది", "ఉంద", "इक्कड़", "येक्कड़", "उंडी", "వెళ్ళ", "వెళ్ల", "నేను", "ఇవ్వ", "ఫారం", "ఫామ్", "ఇది", "దీన్ని", "చేయాలి"];
 const WHERE_FILLER_SHORT = new Set(["पर", "में", "को", "का", "की", "के", "मैं", "कि", "కి", "కు", "లో", "నా"]);
 
 /** True when a "where" question names no particular thing, so it must mean the current task. */
@@ -194,7 +197,8 @@ function builtinKeys(t: string): ServiceKey[] {
   const savings = has(t, ["savings", "saving", "bachat", "podupu", "సేవింగ్", "పొదుపు", "सेविंग", "बचत"]);
   const account = has(t, ["account", "khata", "khaata", "khatha", "acount", "अकाउंट", "खाता", "అకౌంట్", "ఖాతా"]);
   const opening = has(t, ["open", "opening", "new", "start", "create", "kholna", "kholni", "kholo", "khol", "naya", "teravali", "tericha", "kotha",
-    "ओपन", "खोल", "नया", "ఓపెన్", "తెరవ", "తెరుచు", "కొత్త"]);
+    "thiruvali", "theravali",
+    "ओपन", "खोल", "नया", "तेरवाली", "तेरावली", "थेरावली", "ఓపెన్", "తెరవ", "తెరుచు", "కొత్త", "ఖోల్", "కోల్నా"]);
   if (!out.length && (savings || (account && opening))) out.push("account_open");
 
   if (!out.length && has(t, ["something else", "other enquiry", "other work", "kuch aur", "कुछ और", "ఇంకేదైనా", "ఇతర"])) out.push("other");
@@ -308,7 +312,7 @@ export function matchFaq(config: Snapshot, t: string, currentId: string | null):
   return best && { serviceId: best.serviceId, faqId: best.faqId };
 }
 
-const DOC_GENERIC = new Set(["proof", "card", "your", "the", "accepted", "bank", "document", "documents", "size", "other", "any", "number", "account", "identity", "address", "old", "new", "for", "example", "another", "asks", "have", "still", "you", "if", "or", "by"]);
+const DOC_GENERIC = new Set(["बैंक", "बैंक को", "और", "दस्तावेज़", "బ్యాంక్", "బ్యాంకు", "పత్రాలు", "ఇతర", "proof", "card", "your", "the", "accepted", "bank", "document", "documents", "size", "other", "any", "number", "account", "identity", "address", "old", "new", "for", "example", "another", "asks", "have", "still", "you", "if", "or", "by"]);
 
 export function matchDocument(service: Service, t: string): string | null {
   const said = ` ${tokens(t).join(" ")} `;

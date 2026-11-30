@@ -1,7 +1,7 @@
 "use client";
 import type { BranchDetails } from "@/lib/types";
 import { useAuth } from "@/components/auth";
-import { Field, Notice, Toggle } from "@/components/ui";
+import { Field, Toggle } from "@/components/ui";
 import type { Draft } from "./useDraft";
 
 export default function StepBranch({ draft, showErrors }: { draft: Draft; showErrors: boolean }) {
@@ -32,12 +32,9 @@ export default function StepBranch({ draft, showErrors }: { draft: Draft; showEr
 
   return (
     <div className="space-y-5">
-      <Notice>
-        <b>Bank:</b> {bank.name} (shared by all its branches). <b>Below:</b> details of this one branch.
-      </Notice>
       <section className="card grid gap-4 p-5 sm:grid-cols-2">
         {input("name", "Branch name", { required: true, placeholder: "LB Nagar Branch" })}
-        {input("code", "Unique Branch ID", { required: true, placeholder: "SBI-LBN-001", mono: true, hint: `Must be different for every ${bank.name} branch.` })}
+        {input("code", "Branch ID", { required: true, placeholder: "SBI-LBN-001", mono: true, hint: `Must be different for every ${bank.name} branch.` })}
         <div className="sm:col-span-2">
           <Field label="Branch address" required error={error("address")}>
             <textarea className="input" rows={2} value={b.address} onChange={set("address")} name="address" aria-invalid={!!error("address")} />
@@ -53,7 +50,7 @@ export default function StepBranch({ draft, showErrors }: { draft: Draft; showEr
       <section className="card flex items-start gap-4 p-5">
         <div className="flex-1">
           <h3 className="text-base font-bold">Ask visitors for the Branch ID</h3>
-          <p className="mt-1 text-sm text-ink-soft">Your QR already identifies this branch. Turn this on if visitors should also say or type the Branch ID before the assistant helps them; print the ID next to the QR code.</p>
+          <p className="mt-1 text-sm text-ink-soft">Optional, because the QR code already identifies this branch. If on, print the ID next to the QR code.</p>
         </div>
         <Toggle label="Ask visitors for the Branch ID" checked={scanner.requireBranchId} onChange={(v) => draft.change(() => ({ scanner: { requireBranchId: v } }))} />
       </section>

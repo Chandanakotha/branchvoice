@@ -34,14 +34,15 @@ const ids = (t: string, config: Snapshot = SAMPLE) => matchServices(config, t).i
 
 console.log("Language and welcome");
 test("welcome names this bank and branch", () => {
-  assert.match(renderAll(initialState().lastSay, { lang: "en", config: SAMPLE }), /Welcome to Sample Bharat Bank, Lakeview Sample Branch\. Which language/);
+  assert.match(renderAll(initialState().lastSay, { lang: "en", config: SAMPLE }), /Welcome to Sample Bharat Bank, Lakeview Sample Branch\. Just tell me what you need/);
+  assert.equal(initialState().stage, "need", "no language step");
 });
 test("spoken language selection, then asks what work is needed", () => {
   const { s, last } = run(["తెలుగు"]);
   assert.equal(s.lang, "te"); assert.equal(s.stage, "need"); assert.match(last, /బ్యాంకు పని/);
 });
-test("unclear language asks again", () => {
-  assert.match(run(["banana"]).last, /didn't catch the language/);
+test("unclear speech asks to hear it again", () => {
+  assert.match(run(["banana"]).last, /didn't catch that/);
 });
 
 console.log("Understanding requests");
@@ -130,28 +131,28 @@ test("configured questions are answered in the branch's words", () => {
 });
 test("document question uses only configured information", () => {
   const s = run(["open savings account", "next"], atNeed()).s;
-  assert.match(run(["I don't have a PAN card"], s).last, /This service lists: PAN card or the accepted alternative.*Enquiry Desk/);
+  assert.match(run(["I don't have a PAN card"], s).last, /This service asks for: PAN card or the accepted alternative.*Enquiry Desk/);
 });
 
 console.log("Honesty about missing information");
 test("unconfigured counter, hours, form and unknown questions send the visitor to staff", () => {
-  assert.match(run(["where is counter 9"], atNeed()).last, /Counter 9 is not configured.*Enquiry Desk/);
+  assert.match(run(["where is counter 9"], atNeed()).last, /don't have Counter 9 listed.*Enquiry Desk/);
   const bare: Snapshot = { ...SAMPLE, branch: { ...SAMPLE.branch, hours: "" } };
-  assert.match(run(["what time do you close"], atNeed("English", bare), bare).last, /not configured/);
+  assert.match(run(["what time do you close"], atNeed("English", bare), bare).last, /don't have the working hours/);
   const empty: Snapshot = { ...SAMPLE, services: [blankService({ id: "x", name: "Locker request", mode: "form", documentsRequired: true })], locations: [] };
   const { s, last } = run(["locker"], atNeed("English", empty), empty);
-  assert.match(last, /procedure is not configured/);
-  const docs = run(["next"], s, empty); assert.match(docs.last, /document list.*not configured/);
-  const form = run(["next"], docs.s, empty); assert.match(form.last, /form name is not configured/); assert.match(form.last, /No sample/);
-  assert.match(run(["next"], form.s, empty).last, /No counter has been configured/);
+  assert.match(last, /don't have the steps/);
+  const docs = run(["next"], s, empty); assert.match(docs.last, /don't have the document list/);
+  const form = run(["next"], docs.s, empty); assert.match(form.last, /don't have the name of the form/); assert.match(form.last, /No sample/);
+  assert.match(run(["next"], form.s, empty).last, /don't have a counter listed/);
   const odd = run(["can my grandson come along with me tomorrow"], atNeed());
-  assert.ok(odd.res.unknown); assert.match(odd.last, /not configured/);
+  assert.ok(odd.res.unknown); assert.match(odd.last, /don't have that information/);
 });
 test("a place the branch hasn't described is never answered with the current counter", () => {
   const mid = run(["KYC update"], atNeed()).s;
   for (const q of ["where is the ATM", "where is the washroom", "where is drinking water", "where is the manager", "पानी कहाँ है"]) {
     const r = run([q], mid);
-    assert.match(r.last, /not configured|नहीं/, q); assert.doesNotMatch(r.last, /Counter 2/, q); assert.equal(r.s.step, "overview", q);
+    assert.match(r.last, /don't have|नहीं/, q); assert.doesNotMatch(r.last, /Counter 2/, q); assert.equal(r.s.step, "overview", q);
   }
   for (const q of ["where do I go", "which counter", "where do I submit the form", "मुझे कहाँ जाना है"]) assert.equal(run([q], mid).s.step, "location", q);
 });
@@ -163,12 +164,12 @@ test("small talk and missing documents", () => {
   assert.match(run(["thank you"], atNeed()).last, /Thank you for visiting/);
   assert.match(run(["help"], atNeed()).last, /I can explain the documents/);
   const mid = run(["KYC update"], atNeed()).s;
-  assert.match(run(["I don't have my passbook"], mid).last, /This service lists: Passbook or account number/);
+  assert.match(run(["I don't have my passbook"], mid).last, /This service asks for: Passbook or account number/);
   assert.equal(run(["can I bring my son"], mid).s.step, "overview");
 });
 test("a switched-off service is reported as not configured", () => {
   const off: Snapshot = { ...SAMPLE, services: SAMPLE.services.filter((s) => s.key !== "chequebook"), disabledServices: [{ key: "chequebook", name: "Cheque book request", aliases: "" }] };
-  assert.match(run(["I want a cheque book"], atNeed("English", off), off).last, /Cheque book request is not configured/);
+  assert.match(run(["I want a cheque book"], atNeed("English", off), off).last, /don't have information about Cheque book request/);
 });
 test("safety advice for OTP and PIN", () => {
   assert.equal(detectInfo("someone is asking my OTP"), "safety");
@@ -194,10 +195,10 @@ test("restart asks for confirmation first", () => {
   const ask = run(["start over"], run(["KYC update"], atNeed()).s);
   assert.ok(ask.s.pendingRestart);
   assert.equal(run(["no"], ask.s).s.stage, "service");
-  assert.equal(run(["yes"], ask.s).s.stage, "language");
+  assert.deepEqual([run(["yes"], ask.s).s.stage, run(["yes"], ask.s).s.lang], ["need", null]);
 });
 test("mobile banking password reset is not treated as restart", () => {
-  assert.equal(globalCommand("how do I reset my password", "need"), null);
+  assert.equal(globalCommand("how do I reset my password"), null);
 });
 test("Telugu flow and counter question", () => {
   const { s, last } = run(["తెలుగు", "KYC ఎక్కడ చేయాలి"]);
@@ -221,11 +222,11 @@ test("spoken IDs of any format", () => {
   assert.ok(codeMatches(spokenCode("एस बी आई एल बी एन शून्य शून्य एक"), "SBI-LBN-001"));
 });
 test("ID is confirmed before use; a wrong ID is rejected", () => {
-  let r = run(["English", "SBI LBN 001"], initialState(), strict);
+  let r = run(["English", "SBI LBN 001"], initialState(strict), strict);
   assert.equal(r.s.stage, "branchConfirm");
   assert.equal(run([{ text: "yes", via: "voice", confidence: 0.2 }], r.s, strict).s.stage, "branchConfirm");
   assert.equal(run(["yes"], r.s, strict).s.stage, "need");
-  r = run(["English", "HDF 999 222", "yes"], initialState(), strict);
+  r = run(["English", "HDF 999 222", "yes"], initialState(strict), strict);
   assert.equal(r.s.stage, "branchId"); assert.match(r.last, /does not match/);
 });
 

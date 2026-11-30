@@ -13,6 +13,7 @@ body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibil
   /* A tick box inside a label makes the whole label the target. */
   label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 48px; cursor: pointer; }
   summary { min-height: 44px; align-content: center; cursor: pointer; }
+  details[open] > summary svg:last-child:not(:first-child) { transform: rotate(90deg); }
 }
 
 @layer components {
@@ -25,7 +26,7 @@ body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibil
   .btn-quiet-danger { @apply btn border border-edge bg-white text-bad hover:bg-bad-soft; }
   .btn-sm { @apply min-h-[44px] px-3; }
   .btn-lg { @apply min-h-[56px] rounded-xl text-base; }
-  .chip { @apply inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-edge bg-white px-4 text-base font-medium text-ink hover:border-brand hover:bg-brand-soft focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50; }
+  .chip { @apply inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-edge bg-white px-4 text-base font-medium text-ink hover:border-brand hover:bg-brand-soft focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50; }
   .label { @apply text-xs font-semibold uppercase tracking-wide text-ink-mute; }
   .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
   .input { @apply block min-h-[48px] w-full rounded-lg border border-edge bg-white px-3 py-2 text-base text-ink placeholder:text-[#6b7690] focus:border-brand focus:ring-4 focus:ring-brand-ring aria-[invalid=true]:border-bad; }
@@ -41,14 +42,11 @@ body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibil
 .bv-bars span:nth-child(4) { animation-delay:.45s } .bv-bars span:nth-child(5) { animation-delay:.6s }
 .bv-bars.idle span { animation-duration: 2.2s; opacity:.6 }
 
-@keyframes bv-ring { 0% { transform: scale(1); opacity:.45 } 100% { transform: scale(1.6); opacity:0 } }
-.bv-ring::before { content:""; position:absolute; inset:0; border-radius:9999px; background: currentColor; animation: bv-ring 1.4s ease-out infinite; }
-
 @keyframes bv-in { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }
 .bv-in { animation: bv-in .22s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bv-bars span, .bv-ring::before, .bv-in { animation: none !important; }
+  .bv-bars span, .bv-in { animation: none !important; }
 }
 
 /* Printing shows only the QR poster. */

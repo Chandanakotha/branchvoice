@@ -68,7 +68,7 @@ function Details({ id }: { id: string }) {
 
       <header className="flex flex-wrap items-center gap-4">
         <BankAvatar name={view.bank.name} logo={view.bank.logo} size={52} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[200px] flex-1">
           <p className="label">{view.bank.name}</p>
           <div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl font-bold">{name}</h1><StatusBadge status={status} /></div>
           <p className="text-sm text-ink-soft">Branch ID <span className="font-mono font-semibold">{view.branch.code || "not set"}</span> · Created {formatDate(scanner.createdAt)}{scanner.publishedAt && ` · Last published ${formatDate(scanner.publishedAt)}`}</p>

@@ -107,8 +107,8 @@ export default function ScanPage() {
   return (
     <div className="mx-auto max-w-xl">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/" }, { label: "Scan a QR code" }]} />
-      <h1 className="text-2xl font-bold">Scan a BranchVoice QR</h1>
-      <p className="mb-4 mt-1 text-sm text-ink-soft">Visitors normally use their phone&apos;s camera app. Use this page to check a printed QR from this device.</p>
+      <h1 className="text-2xl font-bold">Scan a branch QR code</h1>
+      <p className="mb-4 mt-1 text-ink-soft">Point the camera at the BranchVoice QR code. Your phone&apos;s own camera app works too.</p>
       <div className="card space-y-4 p-5">
         <div className="relative overflow-hidden rounded-xl bg-ink" style={{ aspectRatio: "4 / 3" }}>
           <video ref={videoRef} className={`h-full w-full object-cover ${cam === "scanning" ? "" : "hidden"}`} playsInline muted />
@@ -123,8 +123,8 @@ export default function ScanPage() {
         {problem && <ErrorBox message={problem} />}
         {elsewhere && <Notice>This QR opens another address: <a className="link break-all" href={elsewhere} rel="noopener noreferrer">{elsewhere}</a></Notice>}
         <div className="grid gap-2 sm:grid-cols-2">
-          <button className="btn-primary" onClick={startCamera} disabled={cam === "starting" || cam === "scanning"}><Camera /> Scan with camera</button>
-          <label className="btn-ghost cursor-pointer"><Upload /> Upload QR photo<input type="file" accept="image/*" className="sr-only" onChange={(e) => fromImage(e.target)} /></label>
+          <button className="btn-primary btn-lg" onClick={startCamera} disabled={cam === "starting" || cam === "scanning"}><Camera /> Scan with camera</button>
+          <label className="btn-ghost btn-lg cursor-pointer"><Upload /> Upload QR photo<input type="file" accept="image/*" className="sr-only" onChange={(e) => fromImage(e.target)} /></label>
         </div>
       </div>
     </div>

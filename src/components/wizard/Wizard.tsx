@@ -108,20 +108,21 @@ export default function Wizard({ id }: { id: string }) {
         </div>
       </div>
 
-      <ol className="mt-5 flex gap-1 overflow-x-auto pb-1" aria-label="Progress">
+      <p className="mt-4 text-sm font-semibold text-ink-soft sm:hidden">Step {index + 1} of {STEPS.length}: {STEPS[index].label}</p>
+      <ol className="mt-1 flex gap-1 sm:mt-5" aria-label="Progress">
         {STEPS.map((s, i) => {
           const current = i === index;
           const done = i < index || (live && !current);
           const bad = errorsIn(s.id) && (i < index || live);
           return (
-            <li key={s.id} className="min-w-[104px] flex-1">
-              <button onClick={() => go(s.id)} aria-current={current ? "step" : undefined} className="min-h-[48px] w-full rounded-md text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
+            <li key={s.id} className="min-w-0 flex-1">
+              <button onClick={() => go(s.id)} aria-current={current ? "step" : undefined} aria-label={s.label} className="min-h-[48px] w-full rounded-md text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
                 <span className={`block h-1.5 rounded-full ${bad ? "bg-bad" : current ? "bg-brand" : done ? "bg-brand/50" : "bg-line"}`} />
                 <span className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${current ? "text-brand-dark" : "text-ink-mute"}`}>
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${bad ? "bg-bad text-white" : current ? "bg-brand text-white" : "bg-white ring-1 ring-line"}`}>
                     {bad ? <Alert width={11} height={11} /> : done ? <Check width={12} height={12} /> : i + 1}
                   </span>
-                  <span className="truncate">{s.label}</span>
+                  <span className="hidden truncate sm:inline">{s.label}</span>
                 </span>
               </button>
             </li>

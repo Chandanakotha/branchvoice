@@ -12,11 +12,15 @@ const NAV = [
   { href: "/help", label: "Help" },
 ];
 
-export function Logo() {
+export function Logo({ admin }: { admin?: boolean }) {
   return (
     <Link href="/" className="flex min-h-[48px] items-center gap-2.5 rounded-lg">
       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-white"><Mic width={20} height={20} /></span>
-      <span className="text-lg font-bold tracking-tight">BranchVoice</span>
+      <span className="leading-tight">
+        <span className="block text-lg font-bold tracking-tight">BranchVoice</span>
+        {/* Visitors never see this header: their screen shows the bank and branch instead. */}
+        {admin && <span className="block text-xs font-semibold text-ink-mute">Branch admin</span>}
+      </span>
     </Link>
   );
 }
@@ -42,7 +46,7 @@ function Header() {
         <button className="flex h-12 w-12 items-center justify-center rounded-lg text-ink hover:bg-paper md:hidden" onClick={() => setMenu((v) => !v)} aria-label="Menu" aria-expanded={menu}>
           {menu ? <Close /> : <Menu />}
         </button>
-        <Logo />
+        <Logo admin={path.startsWith("/scanners")} />
         <nav className="ml-6 hidden gap-1 md:flex" aria-label="Main">{links}</nav>
         <div className="ml-auto flex items-center gap-2">
           {ready && (user ? (
@@ -62,9 +66,12 @@ function Header() {
           ) : (
             <Link href="/signin" className="btn-ghost !px-3" aria-label="Account: sign in"><Person width={20} height={20} /><span className="hidden sm:inline">Account</span></Link>
           ))}
-          <Link href="/scanners/new" className="btn-primary !px-3 sm:!px-4">
-            <Plus width={20} height={20} /> <span className="hidden sm:inline">Create New Scanner</span><span className="sm:hidden">New</span>
-          </Link>
+          {/* The dashboard and the new-scanner page already offer this. */}
+          {path !== "/" && path !== "/scanners/new" && (
+            <Link href="/scanners/new" className="btn-primary !px-3 sm:!px-4">
+              <Plus width={20} height={20} /> <span className="hidden sm:inline">Create New Scanner</span><span className="sm:hidden">New</span>
+            </Link>
+          )}
         </div>
       </div>
       {menu && <nav className="flex flex-col gap-1 border-t border-line p-3 md:hidden" aria-label="Main">{links}</nav>}

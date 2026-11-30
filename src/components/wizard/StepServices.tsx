@@ -25,8 +25,8 @@ export default function StepServices({ draft, onEdit }: { draft: Draft; onEdit: 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft"><b>{on}</b> of {draft.services.length} services are enabled for this branch.</p>
-        <button className="btn-primary btn-sm" onClick={() => setAdding(true)}><Plus width={16} height={16} /> Add custom service</button>
+        <p className="text-sm text-ink-soft"><b>{on}</b> of {draft.services.length} services are on. Switch off any this branch does not offer.</p>
+        <button className="btn-soft btn-sm" onClick={() => setAdding(true)}><Plus width={16} height={16} /> Add custom service</button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {draft.services.map(({ service: s, source, enabled }) => (
@@ -36,11 +36,9 @@ export default function StepServices({ draft, onEdit }: { draft: Draft; onEdit: 
               <h3 className="min-w-0 flex-1 text-base font-bold leading-snug">{s.name || "Unnamed service"}</h3>
               <Toggle label={`Enable ${s.name}`} checked={enabled} onChange={(v) => toggle(s.id, v)} />
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <SourceBadge source={source} />
-              <span className="badge bg-white text-ink-soft ring-1 ring-line">{MODE_LABEL[s.mode]}</span>
-              {s.mode !== "info" && s.documentsRequired && <span className="badge bg-white text-ink-soft ring-1 ring-line">Documents required</span>}
-            </div>
+            <p className="mt-2 text-sm text-ink-mute">{MODE_LABEL[s.mode]}{s.mode !== "info" && s.documentsRequired && " · documents required"}</p>
+            {/* Only the exceptions are labelled; most services come from the bank profile. */}
+            {source !== "bank" && <div className="mt-2"><SourceBadge source={source} /></div>}
             <div className="mt-auto flex gap-2 pt-3">
               <button className="btn-ghost btn-sm" onClick={() => onEdit(s.id)} aria-label={`Edit ${s.name}`}><Pencil width={14} height={14} /> Edit</button>
               {s.key === "custom" && (
@@ -50,7 +48,6 @@ export default function StepServices({ draft, onEdit }: { draft: Draft; onEdit: 
           </article>
         ))}
       </div>
-      <p className="hint">Use Edit to rename a service, change its instructions, add requirements, forms and documents. Standard services can be switched off but not removed.</p>
 
       {adding && <AddService bankName={bank.name} defaultScope={draft.scope} onClose={() => setAdding(false)} onAdd={(s, where) => { draft.addService(s, where); setAdding(false); onEdit(s.id); }} />}
       {removing && (

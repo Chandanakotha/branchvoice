@@ -35,7 +35,7 @@ export default function StepLocations({ draft }: { draft: Draft }) {
 
   return (
     <div className="space-y-4">
-      <Notice>The sections below are a starting point. Rename, reorder, remove or add to match this branch. Every section you use needs a photo, a description and, if it handles a service, directions. Sections left empty are never shown to visitors.</Notice>
+      <Notice>Each section you use needs a photo and a description, plus directions if it handles a service. Visitors never see empty sections.</Notice>
       {unassigned.length > 0 && <Notice tone="warn"><b>Not yet assigned to any section:</b> {unassigned.map((s) => s.name).join(", ")}.</Notice>}
 
       <ol className="space-y-3">
@@ -44,8 +44,8 @@ export default function StepLocations({ draft }: { draft: Draft }) {
           const suggestions = suggestedFunctions(l.type);
           return (
             <li key={l.id} className="card" data-location={l.name}>
-              <div className="flex items-center gap-3 p-3">
-                <button className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring" onClick={() => setOpen(isOpen ? null : l.id)} aria-expanded={isOpen}>
+              <div className="flex flex-wrap items-center justify-end gap-3 p-3">
+                <button className="flex min-w-0 basis-full items-center gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring sm:flex-1 sm:basis-0" onClick={() => setOpen(isOpen ? null : l.id)} aria-expanded={isOpen}>
                   <ChevronRight className={`shrink-0 text-ink-mute transition-transform ${isOpen ? "rotate-90" : ""}`} />
                   {l.photo
                     // eslint-disable-next-line @next/next/no-img-element

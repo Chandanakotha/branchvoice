@@ -3,10 +3,10 @@ import { useState, type ReactNode } from "react";
 import { LANGS, type BranchLocation, type Lang, type Service, type SessionState, type Snapshot } from "@/lib/types";
 import { findService, locationsFor, staffPoint } from "@/lib/engine";
 import { spellId } from "@/lib/nlu";
-import { tc } from "@/lib/content-i18n";
+import { localize } from "@/lib/content-i18n";
 import { t } from "@/lib/ui";
 import { FilePreview, SampleSheet } from "@/components/files";
-import { Check, Doc, ImageIcon, Person, Pin, ServiceIcon, Shield } from "@/components/Icons";
+import { Check, ChevronRight, Doc, Globe, ImageIcon, Person, Pin, ServiceIcon, Shield } from "@/components/Icons";
 
 export type Act = (action: string, label: string) => void;
 interface Props { config: Snapshot; s: SessionState; act: Act }
@@ -16,15 +16,14 @@ export default function Panels({ config, s, act }: Props) {
   const lang: Lang = s.lang ?? "en";
   const d = s.detour;
 
-  if (d?.kind === "language" || s.stage === "language") return <Languages current={s.lang} act={act} />;
+  if (d?.kind === "language") return <Languages current={s.langLocked ? s.lang : null} lang={lang} act={act} />;
 
   if (d?.kind === "human") {
     const desk = staffPoint(config);
     return (
       <Panel title={t("humanTitle", lang)} icon={<Person />}>
         <p className="mb-4 rounded-lg bg-warn-soft p-3 text-base text-warn">{t("humanNote", lang)}</p>
-        {desk && <LocationCard location={desk} lang={lang} />}
-        <button className="btn-primary btn-lg mt-4 w-full" onClick={() => act("resume", t("continue", lang))}>{t("continue", lang)}</button>
+        {desk && <LocationCard location={desk} lang={lang} mixed={s.mixed} />}
       </Panel>
     );
   }
@@ -33,7 +32,7 @@ export default function Panels({ config, s, act }: Props) {
     return (
       <Panel title={t("services", lang)} icon={<Doc />}>
         <div className="grid gap-2.5">
-          {d.serviceIds.map((id) => { const v = findService(config, id); return v && <ServiceButton key={id} service={v} lang={lang} act={act} />; })}
+          {d.serviceIds.map((id) => { const v = findService(config, id); return v && <ServiceButton key={id} service={v} lang={lang} mixed={s.mixed} act={act} />; })}
         </div>
       </Panel>
     );
@@ -43,9 +42,8 @@ export default function Panels({ config, s, act }: Props) {
     const l = config.locations.find((x) => x.id === d.locationId);
     if (l) {
       return (
-        <Panel title={tc(l.name, lang)} icon={<Pin />}>
-          <LocationCard location={l} lang={lang} config={config} />
-          <button className="btn-primary btn-lg mt-4 w-full" onClick={() => act("resume", t("continue", lang))}>{t("continue", lang)}</button>
+        <Panel title={localize(l.name, lang, s.mixed)} icon={<Pin />}>
+          <LocationCard location={l} lang={lang} mixed={s.mixed} config={config} />
         </Panel>
       );
     }
@@ -55,8 +53,12 @@ export default function Panels({ config, s, act }: Props) {
     return (
       <Panel title={t("branchIdTitle", lang)} icon={<Pin />}>
         <p className="text-[17px] text-ink-soft">{t("branchIdHint", lang)}</p>
-        <p className="mt-4 text-center font-mono text-3xl font-bold tracking-[.25em] text-[#b6c0d4]" aria-hidden>_ _ _ _ _ _</p>
-        {config.demo && <div className="mt-4 flex justify-center"><button className="chip font-mono" onClick={() => act(`id:${config.branch.code}`, config.branch.code)}>{config.branch.code}</button></div>}
+        {config.demo && (
+          <div className="mt-4">
+            <p className="mb-2 text-base text-ink-mute">{t("sampleId", lang)}</p>
+            <button className="chip font-mono" onClick={() => act(`id:${config.branch.code}`, config.branch.code)}>{config.branch.code}</button>
+          </div>
+        )}
       </Panel>
     );
   }
@@ -76,27 +78,29 @@ export default function Panels({ config, s, act }: Props) {
 
   if (s.stage === "need") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <Panel title={t("services", lang)} icon={<Doc />}>
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {config.services.map((v) => <ServiceButton key={v.id} service={v} lang={lang} act={act} />)}
+            {config.services.map((v) => <ServiceButton key={v.id} service={v} lang={lang} mixed={s.mixed} act={act} />)}
           </div>
           {!config.services.length && <Missing lang={lang} />}
         </Panel>
         {config.locations.length > 0 && (
-          <Panel title={t("sections", lang)} icon={<Pin />}>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          // Closed until asked for, so the services stay the one obvious choice.
+          <details className="card px-4 py-1.5">
+            <summary className="flex min-h-[52px] items-center gap-2.5 text-[17px] font-semibold"><Pin className="shrink-0 text-brand" /> <span className="flex-1">{t("sections", lang)}</span><ChevronRight className="shrink-0 text-ink-mute" /></summary>
+            <div className="grid grid-cols-2 gap-2.5 pb-3 pt-1 sm:grid-cols-3">
               {config.locations.map((l) => (
-                <button key={l.id} onClick={() => act(`location:${l.id}`, tc(l.name, lang))} className="overflow-hidden rounded-xl border border-line text-left hover:border-brand-ring focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
+                <button key={l.id} onClick={() => act(`location:${l.id}`, localize(l.name, lang, s.mixed))} className="overflow-hidden rounded-lg border border-line text-left hover:border-brand-ring focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
                   {l.photo
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={l.photo.url} alt="" className="aspect-[4/3] w-full object-cover" />
                     : <span className="flex aspect-[4/3] items-center justify-center bg-paper text-ink-mute"><ImageIcon /></span>}
-                  <span className="block truncate px-2.5 py-2 text-base font-semibold">{tc(l.name, lang)}</span>
+                  <span className="block truncate px-2.5 py-2 text-base font-semibold">{localize(l.name, lang, s.mixed)}</span>
                 </button>
               ))}
             </div>
-          </Panel>
+          </details>
         )}
       </div>
     );
@@ -108,7 +112,7 @@ export default function Panels({ config, s, act }: Props) {
 }
 
 function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Service; lang: Lang }) {
-  const x = (text: string) => tc(text, lang);
+  const x = (text: string) => localize(text, lang, s.mixed);
   const title = x(v.name);
   const trust = (
     <p className={`mt-4 flex gap-2 rounded-lg p-3 text-sm ${v.reviewed ? "bg-paper text-ink-soft" : "bg-warn-soft text-warn"}`}>
@@ -120,7 +124,7 @@ function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Se
   switch (s.step) {
     case "overview":
       return (
-        <Panel title={title} icon={<ServiceIcon service={v.key} />} badge={t("procedure", lang)}>
+        <Panel title={title} icon={<ServiceIcon service={v.key} />}>
           {v.details && <p className="mb-3 text-[17px]">{x(v.details)}</p>}
           {v.instructions.length > 0 && (
             <ol className="space-y-2">
@@ -147,6 +151,7 @@ function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Se
     case "documents":
       return (
         <Panel title={t("docsTitle", lang)} icon={<Doc />} badge={v.documents.length ? `${s.docsChecked.length}/${v.documents.length} ${t("docsHave", lang)}` : undefined}>
+          {v.documents.length > 0 && <p className="mb-3 text-base text-ink-soft">{t("tapDocs", lang)}</p>}
           <ul className="space-y-2.5">
             {v.documents.map((d) => {
               const on = s.docsChecked.includes(d.id);
@@ -169,8 +174,8 @@ function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Se
     case "form":
       return (
         <Panel title={v.formName ? x(v.formName) : title} icon={<Doc />}>
-          <FormViewer service={v} lang={lang} />
-          {v.sampleFields.length > 0 && <button className="btn-soft btn-lg mt-4 w-full" onClick={() => act("goto:fields", t("fieldGuide", lang))}>{t("fieldGuide", lang)}</button>}
+          <FormViewer service={v} lang={lang} mixed={s.mixed} />
+          {v.sampleFields.length > 0 && <button className="link mt-2 text-base" onClick={() => act("goto:fields", t("fieldGuide", lang))}>{t("fieldGuide", lang)}</button>}
           {trust}
         </Panel>
       );
@@ -188,11 +193,11 @@ function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Se
       return (
         <Panel title={t("where", lang)} icon={<Pin />} badge={title}>
           {places.length ? (
-            <div className="space-y-4">{places.map((l) => <LocationCard key={l.id} location={l} lang={lang} />)}</div>
+            <div className="space-y-4">{places.map((l) => <LocationCard key={l.id} location={l} lang={lang} mixed={s.mixed} />)}</div>
           ) : (
             <>
               <p className="mb-3 rounded-lg bg-warn-soft p-3 text-[16px] text-warn">{t("noCounter", lang)}</p>
-              {staffPoint(config) && <LocationCard location={staffPoint(config)!} lang={lang} />}
+              {staffPoint(config) && <LocationCard location={staffPoint(config)!} lang={lang} mixed={s.mixed} />}
             </>
           )}
         </Panel>
@@ -229,15 +234,14 @@ function ServiceStep({ config, s, act, service: v, lang }: Props & { service: Se
             )) : <p className="mt-1 text-[16px] text-ink-soft">{t("noCounter", lang)}</p>}
           </section>
           <p className="mt-4 flex gap-2 rounded-lg bg-paper p-3 text-sm text-ink-soft"><Shield className="shrink-0 text-ok" width={18} height={18} />{t("safety", lang)}</p>
-          <button className="btn-primary btn-lg mt-4 w-full" onClick={() => act("another", t("anotherQ", lang))}>{t("anotherQ", lang)}</button>
         </Panel>
       );
   }
 }
 
 /** The blank form and the filled sample: switch between them, or see both on a wide screen. */
-function FormViewer({ service: v, lang }: { service: Service; lang: Lang }) {
-  const x = (text: string) => tc(text, lang);
+function FormViewer({ service: v, lang, mixed }: { service: Service; lang: Lang; mixed: boolean }) {
+  const x = (text: string) => localize(text, lang, mixed);
   const title = x(v.formName || v.name);
   const hasFields = v.sampleFields.length > 0;
   const hasBlank = !!v.blankForm || hasFields;
@@ -280,10 +284,10 @@ function FormViewer({ service: v, lang }: { service: Service; lang: Lang }) {
   );
 }
 
-export function LocationCard({ location: l, lang, config }: { location: BranchLocation; lang: Lang; config?: Snapshot }) {
-  const x = (text: string) => tc(text, lang);
+export function LocationCard({ location: l, lang, mixed, config }: { location: BranchLocation; lang: Lang; mixed?: boolean; config?: Snapshot }) {
+  const x = (text: string) => localize(text, lang, mixed);
   const here = config?.services.filter((s) => l.serviceIds.includes(s.id)).map((s) => x(s.name)) ?? [];
-  const doing = [...new Set([...l.functions.map(x), ...here])];
+  const doing = config ? [...new Set([...l.functions.map(x), ...here])] : [];
   return (
     <article className="overflow-hidden rounded-xl border border-line" data-testid="location-card">
       {l.photo ? (
@@ -308,8 +312,8 @@ export function LocationCard({ location: l, lang, config }: { location: BranchLo
   );
 }
 
-function ServiceButton({ service, lang, act }: { service: Service; lang: Lang; act: Act }) {
-  const label = tc(service.name, lang);
+function ServiceButton({ service, lang, mixed, act }: { service: Service; lang: Lang; mixed: boolean; act: Act }) {
+  const label = localize(service.name, lang, mixed);
   return (
     <button onClick={() => act(`service:${service.id}`, label)}
       className="flex min-h-[60px] items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 text-left text-[16px] font-semibold hover:border-brand-ring hover:bg-brand-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
@@ -319,10 +323,15 @@ function ServiceButton({ service, lang, act }: { service: Service; lang: Lang; a
   );
 }
 
-function Languages({ current, act }: { current: Lang | null; act: Act }) {
+/** The optional manual override. "Automatic" goes back to following the visitor's speech. */
+function Languages({ current, lang, act }: { current: Lang | null; lang: Lang; act: Act }) {
   return (
-    <Panel title="Choose your language · భాష · भाषा" icon={<span className="font-bold">Aa</span>}>
+    <Panel title="Language · భాష · भाषा" icon={<Globe />}>
       <div className="grid gap-3">
+        <button onClick={() => act("lang:auto", t("autoLang", lang))} aria-pressed={!current}
+          className={`flex min-h-[64px] items-center justify-between gap-3 rounded-xl border-2 px-5 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${!current ? "border-brand bg-brand-soft" : "border-line hover:border-brand-ring hover:bg-brand-soft"}`}>
+          <span className="text-2xl font-bold">{t("autoLang", lang)}</span><span className="text-base text-ink-mute">{t("autoHint", lang)}</span>
+        </button>
         {LANGS.map((l) => (
           <button key={l.id} onClick={() => act(`lang:${l.id}`, l.native)}
             className={`flex min-h-[64px] items-center justify-between rounded-xl border-2 px-5 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${current === l.id ? "border-brand bg-brand-soft" : "border-line hover:border-brand-ring hover:bg-brand-soft"}`}>
@@ -339,8 +348,8 @@ const Missing = ({ lang }: { lang: Lang }) => <p className="rounded-lg bg-paper 
 function Panel({ title, icon, badge, children }: { title: string; icon?: ReactNode; badge?: string; children: ReactNode }) {
   return (
     <section className="card bv-in p-4 sm:p-5">
-      <header className="mb-4 flex items-center gap-3">
-        {icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-dark">{icon}</span>}
+      <header className="mb-3 flex items-center gap-3">
+        {icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-dark">{icon}</span>}
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold leading-tight">{title}</h2>
           {badge && <p className="text-xs font-semibold text-ink-mute">{badge}</p>}
