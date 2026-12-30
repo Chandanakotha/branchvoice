@@ -4,6 +4,8 @@
 
 **Scan a QR code at a bank branch, then speak.** BranchVoice tells visitors what to bring, how to fill the form and which counter to visit, in **English, తెలుగు or हिन्दी**. They can mix languages, and never have to choose one first.
 
+**[Open the live site](https://branchvoice.onrender.com)** and press **Start visitor demo**. No sign-up needed. The first load can take a minute if the server is asleep.
+
 > A hackathon prototype for Scaler × Wispr Flow, Build for Bharat. It is not linked to any bank, and the sample bank is fictional.
 
 | Speak | Fill the form | Find the counter |
@@ -84,7 +86,6 @@ docs/             deployment guide, pitch deck, screenshots
 
 - Test with real speakers in a noisy branch
 - Move the data to PostgreSQL
-- Publish an online demo
 
 More: [deployment guide](docs/deployment.md), [settings](.env.example), [pitch deck](docs/pitch-deck.pdf)
 

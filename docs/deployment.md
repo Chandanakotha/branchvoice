@@ -1,6 +1,6 @@
 # Deploying BranchVoice
 
-**Status: not deployed.** These are the steps to follow.
+The live site runs on Render: https://branchvoice.onrender.com. These are the steps to host your own copy.
 
 ## What the host must provide
 
